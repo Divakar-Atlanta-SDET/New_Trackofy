@@ -42,7 +42,7 @@ pipeline {
         stage('Setup') {
             steps {
                 run('python -m venv .ci-venv')
-                run(isUnix() ? '.ci-venv/bin/pip install -r requirements.txt' : '.ci-venv\\Scripts\\python.exe -m pip install -r requirements.txt')
+                run(isUnix() ? '.ci-venv/bin/pip install -r requirements.txt' : '.ci-venv\\Scripts\\python -m pip install -r requirements.txt')
                 run(isUnix() ? '.ci-venv/bin/python -m playwright install chromium' : '.ci-venv\\Scripts\\python -m playwright install chromium')
             }
         }
