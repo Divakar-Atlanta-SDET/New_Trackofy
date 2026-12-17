@@ -42,7 +42,7 @@ pipeline {
         stage('Setup') {
             steps {
                 run('python -m venv .ci-venv')
-                run(isUnix() ? '.ci-venv/bin/pip install -r requirements.txt' : '.ci-venv\\Scripts\\pip install -r requirements.txt')
+                run(isUnix() ? '.ci-venv/bin/pip install -r requirements.txt' : '.ci-venv\\Scripts\\python.exe -m pip install -r requirements.txt')
                 run(isUnix() ? '.ci-venv/bin/python -m playwright install chromium' : '.ci-venv\\Scripts\\python -m playwright install chromium')
             }
         }
@@ -53,7 +53,7 @@ pipeline {
             }
         }
 
-        stage('Alerts tests') {
+        stage('Smoke tests') {
             steps {
                 withCredentials([
                     usernamePassword(credentialsId: 'trackofy-main', usernameVariable: 'TEST_USERNAME', passwordVariable: 'TEST_PASSWORD'),
@@ -61,35 +61,52 @@ pipeline {
                     usernamePassword(credentialsId: 'trackofy-can', usernameVariable: 'CAN_TEST_USERNAME', passwordVariable: 'CAN_TEST_PASSWORD'),
                 ]) {
                     script {
-                        def marker = chosenSuite() == 'smoke' ? 'alerts_smoke' : 'alerts'
-                        echo "Suite: ${chosenSuite()} (-m ${marker})"
-                        run(pytestCmd("-m ${marker} -p no:cacheprovider -rfEsx --tb=short --junitxml=alerts-junit.xml"))
+                        echo 'Running Smoke Tests...'
+                        run(pytestCmd('Tests/Smoke -v --tb=short -p no:cacheprovider'))
                     }
                 }
             }
         }
     }
 
+    // post {
+    //     always {
+    //         junit allowEmptyResults: true, testResults: 'alerts-junit.xml'
+    //         script {
+    //             try { allure includeProperties: false, jdk: '', results: [[path: 'allure-results']] }
+    //             catch (err) { echo "Allure plugin not available: ${err.message}" }
+    //         }
+    //         withCredentials([
+    //             usernamePassword(credentialsId: 'trackofy-adas', usernameVariable: 'ADAS_TEST_USERNAME', passwordVariable: 'ADAS_TEST_PASSWORD'),
+    //             usernamePassword(credentialsId: 'trackofy-can', usernameVariable: 'CAN_TEST_USERNAME', passwordVariable: 'CAN_TEST_PASSWORD'),
+    //         ]) {
+    //             script {
+    //                 // dry run by default: lists QA_AUTO_ records a crashed run could have left behind
+    //                 def python = isUnix() ? '.ci-venv/bin/python' : '.ci-venv\\Scripts\\python'
+    //                 run("${python} -m Utils.alerts_cleanup ${params.SWEEP_ORPHANS ? '--apply' : ''}")
+    //             }
+    //         }
+    //         archiveArtifacts artifacts: 'alerts-junit.xml', allowEmptyArchive: true
+    //     }
+    // }
     post {
-        always {
-            junit allowEmptyResults: true, testResults: 'alerts-junit.xml'
-            script {
-                try { allure includeProperties: false, jdk: '', results: [[path: 'allure-results']] }
-                catch (err) { echo "Allure plugin not available: ${err.message}" }
-            }
-            withCredentials([
-                usernamePassword(credentialsId: 'trackofy-adas', usernameVariable: 'ADAS_TEST_USERNAME', passwordVariable: 'ADAS_TEST_PASSWORD'),
-                usernamePassword(credentialsId: 'trackofy-can', usernameVariable: 'CAN_TEST_USERNAME', passwordVariable: 'CAN_TEST_PASSWORD'),
-            ]) {
-                script {
-                    // dry run by default: lists QA_AUTO_ records a crashed run could have left behind
-                    def python = isUnix() ? '.ci-venv/bin/python' : '.ci-venv\\Scripts\\python'
-                    run("${python} -m Utils.alerts_cleanup ${params.SWEEP_ORPHANS ? '--apply' : ''}")
+    always {
+        script {
+            if (fileExists('allure-results')) {
+                try {
+                    allure(
+                        includeProperties: false,
+                        results: [[path: 'allure-results']]
+                    )
+                } catch (err) {
+                    echo "Allure publishing failed: ${err.message}"
                 }
+            } else {
+                echo 'No Allure results directory found.'
             }
-            archiveArtifacts artifacts: 'alerts-junit.xml', allowEmptyArchive: true
         }
     }
+}
 }
 
 String chosenSuite() {
@@ -100,6 +117,9 @@ String chosenSuite() {
 }
 
 String pytestCmd(String args) {
-    def python = isUnix() ? '.ci-venv/bin/python' : '.ci-venv\\Scripts\\python'
-    return "${python} -m pytest ${args} --env staging"
+    def python = isUnix()
+        ? '.ci-venv/bin/python'
+        : '.ci-venv\\Scripts\\python.exe'
+
+    return "${python} -m pytest ${args} --env staging --alluredir=allure-results"
 }
