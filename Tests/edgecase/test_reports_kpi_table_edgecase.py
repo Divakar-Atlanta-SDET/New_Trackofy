@@ -13,8 +13,13 @@ def login_and_generate_fleet_summary(page, config, credentials):
     login_page.login(credentials["username"], credentials["password"])
     page.wait_for_url(re.compile(rf"{re.escape(config['base_url'])}/home/?$"), timeout=15000)
     reports_page.go_to_reports()
+    # Uses "Work Hour" rather than Fleet Summary, which is missing specifically
+    # from postgres.trackofy.com's catalog (confirmed 2026-10-29) while present
+    # elsewhere -- these tests exercise generic table pagination/search/sort
+    # mechanics, not anything Fleet-Summary-specific, so any valid, universally
+    # available report works regardless of environment.
     reports_page.generate_standard_report(
-        "Fleet Summary",
+        "Work Hour",
         start_date=REPORT_START_DATE,
         end_date=REPORT_END_DATE,
         vehicle_name=REPORT_TEST_VEHICLE_NAME,

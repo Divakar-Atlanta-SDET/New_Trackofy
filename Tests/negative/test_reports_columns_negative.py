@@ -20,7 +20,7 @@ def login_and_open_reports(page, config, credentials):
 def test_rep_col_008_mandatory_column_locked_and_disabled(page, config, credentials):
     """REP-COL-008: Negative - Mandatory column (e.g. Vehicle No / Date Time) cannot be deselected."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     # Vehicle No is mandatory and must be disabled
     assert reports_page.is_column_checkbox_disabled("Vehicle No"), "Mandatory column 'Vehicle No' should be disabled"
     assert reports_page.is_column_checkbox_checked("Vehicle No"), "Mandatory column 'Vehicle No' should be checked"
@@ -34,9 +34,10 @@ def test_rep_col_020_column_configuration_api_resilience(page, config, credentia
     is shown and the app does not silently generate a report with an incorrect
     (e.g. empty or default-only) column configuration."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_category_for("Fleet Summary")
+    report_name = reports_page.default_standard_report_name()
+    reports_page.open_standard_report_category_for(report_name)
     page.route("**/api/v2/table_columns", lambda route: route.fulfill(status=500, body="{}"))
-    reports_page._standard_report_button("Fleet Summary").click()
+    reports_page._standard_report_button(report_name).click()
     page.wait_for_timeout(3000)
     page.unroute("**/api/v2/table_columns")
 

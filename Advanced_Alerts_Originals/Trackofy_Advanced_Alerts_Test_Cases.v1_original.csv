@@ -1,0 +1,217 @@
+﻿Module,Test Case ID,Test Scenario,Expected Result,Priority
+Analytics,ANA-001,Open Analytics page,Analytics page loads successfully,High
+Analytics,ANA-002,Verify Total Alerts KPI,Count matches underlying alert records for selected period,Critical
+Analytics,ANA-003,Verify Critical Alerts KPI,Critical count and percentage are correct,High
+Analytics,ANA-004,Verify Today's Alerts KPI,Displays alerts generated since beginning of current day,High
+Analytics,ANA-005,Verify Units with Alerts KPI,"Displays distinct units having alerts, not total alert records",High
+Analytics,ANA-006,Verify Most Frequent Type KPI,Displays alert type with highest occurrence,High
+Analytics,ANA-007,Select Last 7 days,All KPIs and charts refresh for selected period,High
+Analytics,ANA-008,Select Last 14 days,Data updates according to 14-day range,High
+Analytics,ANA-009,Select Last 30 days,Data updates according to 30-day range,High
+Analytics,ANA-010,Switch between date filters rapidly,No stale or mixed data is displayed,Medium
+Analytics,ANA-011,Verify severity distribution,"Critical, High, Medium and Low counts are accurate",Critical
+Analytics,ANA-012,Verify severity percentages,Percentages are calculated against correct total,High
+Analytics,ANA-013,Verify system distribution,"CAN, ADAS, BMS and Fleet counts match source records",Critical
+Analytics,ANA-014,Verify Alert Trend chart,Daily alert counts match underlying records,High
+Analytics,ANA-015,Hover over trend chart bars,Tooltip displays correct date and severity breakdown,Medium
+Analytics,ANA-016,Verify Top Alert Types chart,Alert types appear in descending order of frequency,High
+Analytics,ANA-017,Verify zero-alert scenario,Charts and KPIs display meaningful zero or empty states,Medium
+Analytics,ANA-018,Verify analytics after a new alert is generated,New alert is reflected according to refresh/update behavior,High
+Analytics,ANA-019,Verify Refresh button,Latest available data is fetched without duplicating counts,High
+Analytics,ANA-020,Verify analytics with large historical data,Charts render correctly without performance degradation,Medium
+Alerts Feed,FEED-001,Open Alerts Feed,Latest generated alerts are displayed,High
+Alerts Feed,FEED-002,Verify newest-first ordering,Newest alerts appear first,High
+Alerts Feed,FEED-003,Select Today filter,Only today's alerts appear,High
+Alerts Feed,FEED-004,Select Last 7 days filter,Alerts from last 7 days appear,High
+Alerts Feed,FEED-005,Select Last 30 days filter,Alerts from last 30 days appear,High
+Alerts Feed,FEED-006,Verify category,"Correct Fleet, ADAS, CAN or other applicable category is displayed",High
+Alerts Feed,FEED-007,Verify unit details,Correct unit identifier is displayed,Critical
+Alerts Feed,FEED-008,Verify alert type,Correct configured alert type is displayed,Critical
+Alerts Feed,FEED-009,Verify alert details,Generated message matches triggering event,Critical
+Alerts Feed,FEED-010,Verify notification delivery indicators,"App, Email and WhatsApp show correct delivery information",Critical
+Alerts Feed,FEED-011,Verify alert timestamp,Timestamp matches actual generation time,High
+Alerts Feed,FEED-012,Verify relative time,Relative time such as 6 hours ago is calculated correctly,Medium
+Alerts Feed,FEED-013,Verify severity,Correct configured severity appears against generated alert,Critical
+Alerts Feed,FEED-014,Verify acknowledgement status,Correct status is displayed,High
+Alerts Feed,FEED-015,Search by unit identifier,Matching unit alerts are displayed,High
+Alerts Feed,FEED-016,Search by alert type,Matching alert records are displayed,High
+Alerts Feed,FEED-017,Search using partial text,Relevant matching records are returned,Medium
+Alerts Feed,FEED-018,Search using invalid text,Appropriate no-results state is displayed,Medium
+Alerts Feed,FEED-019,Apply multiple filters,Results satisfy all selected filters,High
+Alerts Feed,FEED-020,Change rows per page,Selected number of rows is displayed,Medium
+Alerts Feed,FEED-021,Navigate between pages,Correct records appear without duplication or omission,High
+Alerts Feed,FEED-022,Export alerts to Excel or CSV,Export contains correct records and columns,High
+Alerts Feed,FEED-023,Export alerts to PDF,PDF contains correctly formatted alert information,Medium
+Alerts Feed,FEED-024,Click Refresh,Latest records are fetched,High
+Alerts Feed,FEED-025,Verify empty feed,Proper empty-state message is displayed,Medium
+Alerts Feed,FEED-026,Click View action,Alert detail panel opens for selected record,High
+Alerts Feed,FEED-027,Verify detail panel information,"Message, status history, delivery information and alert information are correct",Critical
+Alerts Feed,FEED-028,Click Location action,Correct location is displayed on map,Critical
+Alerts Feed,FEED-029,Open location for alert without coordinates,Appropriate unavailable-location message appears,Medium
+Alerts Feed,FEED-030,Click image or snapshot action,Associated image opens if available,High
+Alerts Feed,FEED-031,Open alert without an image,No broken image or blank popup appears,Medium
+Alerts Feed,FEED-032,Close detail panel,Panel closes without affecting feed,Medium
+Alerts Feed,FEED-033,Verify detail panel for different severities,Correct severity and alert-specific details appear,High
+Alert List,LIST-001,Open Alert List,All configured alerts are displayed,High
+Alert List,LIST-002,Verify alert count,Total count matches configured alert records,High
+Alert List,LIST-003,Verify alert name,Correct alert name is displayed,High
+Alert List,LIST-004,Verify configured units,Correct number of assigned units is displayed,High
+Alert List,LIST-005,Verify notification settings,Correct notification channel settings are displayed,High
+Alert List,LIST-006,Verify cooldown,Correct cooldown value is displayed,High
+Alert List,LIST-007,Verify Alerts per Hour,Configured hourly limit is displayed correctly,High
+Alert List,LIST-008,Verify severity,Correct severity is displayed,High
+Alert List,LIST-009,Verify status,Active or Disabled status is correct,High
+Alert List,LIST-010,Search by alert name,Matching alerts are displayed,Medium
+Alert List,LIST-011,Search by alert type,Matching alerts are displayed,Medium
+Alert List,LIST-012,Apply filters,Only matching alert configurations are displayed,High
+Alert List,LIST-013,Change rows per page,Correct number of configurations is displayed,Medium
+Alert List,LIST-014,Verify pagination,Navigation displays correct records,Medium
+Alert List,LIST-015,Click View,Correct alert configuration details are displayed,High
+Alert List,LIST-016,Click Edit,Existing configuration is populated correctly,Critical
+Alert List,LIST-017,Edit an alert and save,Changes are persisted correctly,Critical
+Alert List,LIST-018,Enable a disabled alert,Alert becomes active and eligible for triggering,Critical
+Alert List,LIST-019,Disable an active alert,Alert stops generating new events as per defined behavior,Critical
+Alert List,LIST-020,Delete an alert,Confirmation is requested before deletion,High
+Alert List,LIST-021,Cancel deletion,Alert remains unchanged,Medium
+Alert List,LIST-022,Confirm deletion,Alert is removed from configured list,High
+Create Alert,CRT-001,Open New Alert,Alert creation form opens successfully,High
+Create Alert,CRT-002,Open Alert Type dropdown,Available alert types are displayed,High
+Create Alert,CRT-003,Select Speed Alert,Correct configuration fields are displayed,High
+Create Alert,CRT-004,Select Geofence Alert,Geofence condition is presented,High
+Create Alert,CRT-005,Select another alert type,Conditions update according to selected alert type,High
+Create Alert,CRT-006,Leave Alert Type empty,Required-field validation is displayed,Critical
+Create Alert,CRT-007,Leave Alert Name empty,Required-field validation is displayed,High
+Create Alert,CRT-008,Enter duplicate alert name,Duplicate handling follows defined uniqueness rule,Medium
+Create Alert,CRT-009,Enter excessively long alert name,Input is restricted or validation is displayed,Medium
+Create Alert,CRT-010,Select Specific Units,Individual unit selection becomes available,High
+Create Alert,CRT-011,Select one unit,Selected unit is assigned to alert,Critical
+Create Alert,CRT-012,Select multiple units,All selected units are assigned correctly,Critical
+Create Alert,CRT-013,Select Unit Group,Unit group selection becomes available,High
+Create Alert,CRT-014,Select a unit group,All eligible units in that group are associated,Critical
+Create Alert,CRT-015,Switch from Specific Units to Unit Group,Previous selection is handled correctly,High
+Create Alert,CRT-016,Leave unit selection empty,Required-field validation appears,Critical
+Create Alert,CRT-017,Verify default condition,Applicable condition for selected alert type is displayed,High
+Create Alert,CRT-018,Click Add Geofence,Geofence selection control opens,High
+Create Alert,CRT-019,Leave required Geofence empty,Validation prevents invalid submission,Critical
+Create Alert,CRT-020,Select Geofence,Selected geofence is associated correctly,Critical
+Create Alert,CRT-021,Change Geofence operator to Inside or Outside,Correct operator is saved and applied,Critical
+Create Alert,CRT-022,Add Dwell Duration condition,Dwell duration condition is added,High
+Create Alert,CRT-023,Enter zero or negative dwell duration,Invalid values are rejected,High
+Create Alert,CRT-024,Add Speed condition,Speed condition is added,High
+Create Alert,CRT-025,Enter negative speed,Invalid speed value is rejected,High
+Create Alert,CRT-026,Add Driver condition,Driver condition is added successfully,High
+Create Alert,CRT-027,Add multiple conditions,All configured conditions are saved correctly,Critical
+Create Alert,CRT-028,Remove an added condition,Only selected condition is removed,Medium
+Create Alert,CRT-029,Set start and end time,Valid schedule is accepted,High
+Create Alert,CRT-030,Set identical start and end times,System handles boundary according to schedule rules,Medium
+Create Alert,CRT-031,Set end time earlier than start time,Validation or defined overnight behavior is applied,High
+Create Alert,CRT-032,Select individual weekdays,Alert runs only on selected days,Critical
+Create Alert,CRT-033,Select Every Day,All weekdays are selected,High
+Create Alert,CRT-034,Deselect a selected weekday,That day is excluded,High
+Create Alert,CRT-035,Verify alert outside schedule,Alert is not triggered outside configured hours and days,Critical
+Create Alert,CRT-036,Select Real-time delivery,Alert is delivered according to real-time configuration,Critical
+Create Alert,CRT-037,Select Interval delivery,Alerts are delivered according to configured interval,Critical
+Create Alert,CRT-038,Enter zero cooldown,System follows defined minimum cooldown validation,High
+Create Alert,CRT-039,Enter negative cooldown,Invalid value is rejected,High
+Create Alert,CRT-040,Enter invalid Alerts per Hour value,Invalid input is rejected,High
+Create Alert,CRT-041,Verify cooldown behavior,Repeated events inside cooldown are handled correctly,Critical
+Create Alert,CRT-042,Verify Alerts per Hour limit,Alert generation or delivery respects configured hourly limit,Critical
+Create Alert,CRT-043,Enable App notification,App delivery is configured,High
+Create Alert,CRT-044,Enable Email notification,Email delivery is configured,High
+Create Alert,CRT-045,Enable WhatsApp notification,WhatsApp delivery is configured,High
+Create Alert,CRT-046,Enable all notification channels,All selected channels are configured,High
+Create Alert,CRT-047,Disable all notification channels,Validation prevents invalid configuration if at least one channel is mandatory,High
+Create Alert,CRT-048,Save alert with one channel disabled,Only enabled channels receive notifications,Critical
+Create Alert,CRT-049,Enable acknowledgement,Alert requires acknowledgement according to configured rule,Critical
+Create Alert,CRT-050,Disable acknowledgement,Alert does not require mandatory acknowledgement,High
+Create Alert,CRT-051,Acknowledge generated alert,Status changes to Acknowledged,Critical
+Create Alert,CRT-052,Verify acknowledgement timestamp,Correct acknowledgement timestamp is recorded,High
+Create Alert,CRT-053,Create valid alert,Alert is saved and appears in Alert List,Critical
+Create Alert,CRT-054,Submit incomplete configuration,Alert is not created and validation appears,Critical
+Create Alert,CRT-055,Refresh page before saving,Unsaved configuration is handled appropriately,Medium
+Create Alert,CRT-056,Double-click Save or Submit,Duplicate configurations are not created,High
+Create Alert,CRT-057,Create alert with multiple units and conditions,All associations are persisted correctly,Critical
+Create Alert,CRT-058,Reopen saved alert in Edit mode,All previously saved settings are populated correctly,Critical
+Integration,INT-001,Configure Speed Alert threshold 60 km/hr; vehicle travels at 70 km/hr,Speed alert is generated,Critical
+Integration,INT-002,Vehicle travels below configured speed threshold,No speed alert is generated,Critical
+Integration,INT-003,Vehicle reaches exactly configured speed threshold,Behavior matches defined threshold operator,High
+Integration,INT-004,Configure Ignition ON alert; turn ignition ON,Correct alert is generated,Critical
+Integration,INT-005,Configure Ignition OFF alert; turn ignition OFF,Correct alert is generated,Critical
+Integration,INT-006,Configure Main Power Alert; disconnect main power,Correct alert is generated,Critical
+Integration,INT-007,Configure Geofence Inside alert; vehicle enters geofence,Alert is generated,Critical
+Integration,INT-008,Configure Geofence Outside alert; vehicle exits geofence,Alert is generated,Critical
+Integration,INT-009,Vehicle remains inside geofence,No repeated alert unless configured behavior permits it,High
+Integration,INT-010,Configure Dwell Duration; vehicle remains stationary for configured duration,Dwell alert is generated after required duration,Critical
+Integration,INT-011,Vehicle moves before dwell duration expires,Dwell alert is not generated,High
+Integration,INT-012,Configure Driver condition,Alert is generated only for matching driver,High
+Integration,INT-013,Trigger alert for an unassigned vehicle,Alert is not generated for that configuration,Critical
+Integration,INT-014,Trigger multiple alert conditions simultaneously,Each qualifying alert is handled correctly,High
+Integration,INT-015,Generate alert while configuration is disabled,No new alert is generated from disabled configuration,Critical
+Integration,INT-016,Trigger same event multiple times within cooldown,Duplicate alerts are suppressed according to cooldown rules,Critical
+Integration,INT-017,Trigger event after cooldown expires,A new alert can be generated,Critical
+Integration,INT-018,Trigger events repeatedly within one hour,Configured Alerts per Hour limit is respected,Critical
+Integration,INT-019,Trigger events across an hourly boundary,Hourly limit resets according to defined time-window rule,High
+Integration,INT-020,Configure different cooldowns for two alerts of same type,Each configuration follows its own cooldown rule if independently scoped,High
+Integration,INT-021,Trigger different alert types on same vehicle,One alert's cooldown does not incorrectly suppress another alert type,Critical
+Integration,INT-022,Trigger same alert for two different vehicles,Cooldown and hourly limits behave according to configured scope,Critical
+Integration,INT-023,Trigger alert with App enabled,In-app notification is received,Critical
+Integration,INT-024,Trigger alert with Email enabled,Email is delivered to configured recipients,Critical
+Integration,INT-025,Trigger alert with WhatsApp enabled,WhatsApp notification is delivered,Critical
+Integration,INT-026,Enable App and Email only,WhatsApp is not sent,High
+Integration,INT-027,Enable all three channels,Notifications are dispatched through all selected channels,Critical
+Integration,INT-028,Trigger alert with invalid email recipient,Delivery failure is handled and recorded appropriately,High
+Integration,INT-029,Notification provider is unavailable,Failure is handled without crashing alert processing,High
+Integration,INT-030,Trigger multiple alerts simultaneously,Notifications are not lost or incorrectly associated,Critical
+Integration,INT-031,Verify notification message,"Message includes correct vehicle, alert type, timestamp and relevant details",Critical
+Integration,INT-032,Verify notification delivery status,"Delivery indicators reflect actual delivery or processing status, not merely selection",Critical
+Integration,INT-033,Trigger alert requiring acknowledgement,Alert is created in appropriate unacknowledged state,Critical
+Integration,INT-034,Acknowledge an alert,Status changes and acknowledgement time is recorded,Critical
+Integration,INT-035,Attempt to acknowledge an already acknowledged alert,Duplicate acknowledgement is handled safely,Medium
+Integration,INT-036,Two users acknowledge same alert simultaneously,No inconsistent status or duplicate processing occurs,High
+Integration,INT-037,Trigger another event after acknowledgement,New alert follows configured cooldown and acknowledgement rules,High
+Integration,INT-038,Verify alert history,Raised and acknowledged timestamps are preserved,High
+Negative and Boundary,NEG-001,Submit form without selecting alert type,Validation is displayed,High
+Negative and Boundary,NEG-002,Submit without selecting units,Validation is displayed,High
+Negative and Boundary,NEG-003,Enter special characters in Alert Name,Input is handled safely,Medium
+Negative and Boundary,NEG-004,Enter HTML or JavaScript payload in Alert Name,Payload is not executed or rendered unsafely,Critical
+Negative and Boundary,NEG-005,Enter extremely long alert name,Length restriction or validation is applied,Medium
+Negative and Boundary,NEG-006,Enter alphabetic text in numeric fields,Invalid input is rejected,High
+Negative and Boundary,NEG-007,Enter extremely large cooldown,Value is restricted according to allowed limits,High
+Negative and Boundary,NEG-008,Select a deleted or inactive unit,Invalid association is prevented,High
+Negative and Boundary,NEG-009,Select a deleted geofence,Invalid configuration is prevented,High
+Negative and Boundary,NEG-010,Create alert without required conditions,Submission is prevented,Critical
+Negative and Boundary,NEG-011,Edit alert while another user modifies it,Concurrent modification is handled safely,Medium
+Negative and Boundary,NEG-012,Submit configuration with expired session,User is redirected or informed appropriately; no partial creation occurs,High
+Negative and Boundary,NEG-013,Network interruption during save,No duplicate or partially corrupted configuration is created,High
+Negative and Boundary,NEG-014,Rapidly toggle enable and disable,Final state is consistent with last accepted operation,Medium
+Negative and Boundary,NEG-015,Access alert configuration through unauthorized account,Access is denied,Critical
+Negative and Boundary,NEG-016,Attempt to modify another user's restricted alert,Permission enforcement works,Critical
+Negative and Boundary,NEG-017,Manipulate alert ID in API request,Unauthorized records cannot be accessed or modified,Critical
+Negative and Boundary,NEG-018,Verify SQL injection payload in search or input fields,Input is safely handled,Critical
+UI and Usability,UI-001,Verify Advanced Alerts sidebar expansion,All three submodules appear correctly,Medium
+UI and Usability,UI-002,"Navigate between Analytics, Alerts Feed and Alert List",Correct page opens,Medium
+UI and Usability,UI-003,Verify active sidebar selection,Current submodule is highlighted,Medium
+UI and Usability,UI-004,Verify KPI card alignment,Cards remain aligned at different screen sizes,Medium
+UI and Usability,UI-005,Verify chart legends and labels,No overlapping or clipped text,Medium
+UI and Usability,UI-006,Verify long alert names in tables,Text truncates appropriately with access to full value,Medium
+UI and Usability,UI-007,Verify horizontal table scrolling,All columns remain accessible,Medium
+UI and Usability,UI-008,Verify dropdown behavior,Options are visible and selectable,Medium
+UI and Usability,UI-009,Verify form validation messages,Errors appear near relevant fields,High
+UI and Usability,UI-010,Verify confirmation dialogs,Clear confirmation appears before destructive actions,High
+UI and Usability,UI-011,Verify icons and tooltips,Every action icon has an understandable purpose,Low
+UI and Usability,UI-012,Verify responsive layout,"Form, charts and tables adapt to smaller screens",Medium
+UI and Usability,UI-013,Verify keyboard navigation,All interactive controls are keyboard accessible,Medium
+UI and Usability,UI-014,Verify keyboard focus indicators,Focus is clearly visible,Medium
+UI and Usability,UI-015,Verify severity color consistency,Same severity uses consistent visual representation,Medium
+Non-functional,NF-001,Measure Analytics loading with large historical datasets,Charts and KPIs load within agreed performance SLA,High
+Non-functional,NF-002,Load Alerts Feed with thousands of records,Pagination and search remain responsive,High
+Non-functional,NF-003,Generate multiple alerts simultaneously,No significant event loss occurs,Critical
+Non-functional,NF-004,Interrupt network temporarily during module usage,Application recovers without creating duplicate records,High
+Non-functional,NF-005,Simulate notification provider failure,Failures are logged and handled without disrupting alert processing,High
+Non-functional,NF-006,Verify role-based permissions,Users can access only permitted functions,Critical
+Non-functional,NF-007,Attempt unauthorized API operations,Unauthorized API operations are blocked,Critical
+Non-functional,NF-008,Submit malicious or invalid input,Input is safely validated and handled,Critical
+Non-functional,NF-009,Verify supported browsers,Functionality remains consistent across supported browsers,Medium
+Non-functional,NF-010,"Verify desktop, tablet and mobile layouts",Module remains usable across supported resolutions,Medium
+Non-functional,NF-011,Edit an existing alert configuration,Existing settings are not unintentionally lost,High
+Non-functional,NF-012,Delete an alert configuration,Historical alert records are preserved according to retention rules,High

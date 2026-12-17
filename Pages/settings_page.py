@@ -54,6 +54,8 @@ class SettingsSideMenu(BasePage):
         self.vehicle_management_btn = page.get_by_role("button", name="Vehicle Management", exact=True)
         self.alert_configuration_btn = page.get_by_role("button", name="Alert Configuration", exact=True)
         self.route_management_btn = page.get_by_role("button", name="Route Management", exact=True)
+        self.trip_management_btn = page.get_by_role("button", name="Trip Management", exact=True)
+        self.cost_configuration_btn = page.get_by_role("button", name="Cost Configuration", exact=True)
 
         self.driver_btn = page.get_by_role("button", name="Driver", exact=True)
         self.driver_performance_btn = page.get_by_role("button", name="Driver Performance", exact=True)
@@ -126,6 +128,15 @@ class SettingsSideMenu(BasePage):
         # itself (no aria-expanded, confirmed live), not an accordion parent.
         self._open_leaf(self.route_management_btn, "/settings/route")
 
+    def open_trip_management(self):
+        # Direct-nav leaf button, confirmed live 2026-12-07 (same shape as
+        # Route Management -- no accordion parent).
+        self._open_leaf(self.trip_management_btn, "/settings/trip-management")
+
+    def open_cost_configuration(self):
+        # Direct-nav leaf button, confirmed live 2026-12-07.
+        self._open_leaf(self.cost_configuration_btn, "/settings/cost-configuration/cost-types")
+
     def search_settings(self, query: str):
         self.search_input.fill(query)
         self.wait_for_loading_to_finish()
@@ -164,7 +175,11 @@ class SettingsListPage(BasePage):
         self.print_btn = page.get_by_role("button", name=re.compile(r"^Print", re.I))
         self.copy_btn = page.get_by_role("button", name=re.compile(r"^Copy", re.I))
         self.table = page.locator("table").first
-        self.confirm_delete_btn = page.get_by_role("dialog").get_by_role("button", name=re.compile(r"Delete|Confirm|Yes", re.I))
+        # "Archive" added for Route Management (confirmed live: its row action
+        # and confirm dialog both say "Archive", not "Delete", in the
+        # redesigned module) -- purely additive, doesn't change matching for
+        # any module that actually uses Delete/Confirm/Yes wording.
+        self.confirm_delete_btn = page.get_by_role("dialog").get_by_role("button", name=re.compile(r"Delete|Confirm|Yes|Archive", re.I))
         self.cancel_delete_btn = page.get_by_role("dialog").get_by_role("button", name=re.compile(r"Cancel|No", re.I))
 
         if export_entity_name:

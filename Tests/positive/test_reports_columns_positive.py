@@ -22,7 +22,7 @@ def login_and_open_reports(page, config, credentials):
 def test_rep_col_003_uncheck_one_column_absent_from_table(page, config, credentials):
     """REP-COL-003: Positive - Uncheck one column and verify it is absent from generated table."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     reports_page.toggle_report_column("Battery Voltage", check=False)
     reports_page.click_fetch()
@@ -37,7 +37,7 @@ def test_rep_col_003_uncheck_one_column_absent_from_table(page, config, credenti
 def test_rep_col_004_uncheck_multiple_columns(page, config, credentials):
     """REP-COL-004: Positive - Uncheck multiple columns and verify all are absent from generated table."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     reports_page.toggle_report_column("Battery Voltage", check=False)
     reports_page.toggle_report_column("Door Status", check=False)
@@ -54,7 +54,7 @@ def test_rep_col_004_uncheck_multiple_columns(page, config, credentials):
 def test_rep_col_005_keep_only_one_optional_column(page, config, credentials):
     """REP-COL-005: Positive - Keep only one optional column selected."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     reports_page.uncheck_all_optional_columns()
     reports_page.toggle_report_column("Distance", check=True)
@@ -79,7 +79,7 @@ def test_rep_col_006_uncheck_and_recheck_column(page, config, credentials):
     comparison that column selection does correctly control the real
     report's columns."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     # Uncheck and then re-check
     reports_page.toggle_report_column("Distance", check=False)
@@ -96,7 +96,7 @@ def test_rep_col_006_uncheck_and_recheck_column(page, config, credentials):
 def test_rep_col_007_select_all_columns(page, config, credentials):
     """REP-COL-007: Positive - Select all columns and verify all appear in report."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     reports_page.click_fetch()
     reports_page.wait_for_table()
@@ -110,7 +110,7 @@ def test_rep_col_007_select_all_columns(page, config, credentials):
 def test_rep_col_011_regenerate_with_new_column_selection(page, config, credentials):
     """REP-COL-011: Positive - Change column selection and regenerate report."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     reports_page.toggle_report_column("Max Speed", check=False)
     reports_page.click_fetch()
@@ -125,7 +125,7 @@ def test_rep_col_011_regenerate_with_new_column_selection(page, config, credenti
 def test_rep_col_018_export_report_respects_hidden_columns(page, config, credentials):
     """REP-COL-018: Positive - Exported CSV respects hidden column configuration."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     reports_page.toggle_report_column("Battery Voltage", check=False)
     reports_page.click_fetch()

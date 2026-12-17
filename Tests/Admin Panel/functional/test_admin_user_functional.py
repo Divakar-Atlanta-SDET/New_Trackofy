@@ -215,3 +215,19 @@ def test_admin_user_009_delete_request_confirmation_shown(admin_user_page, dummy
     dialog.get_by_role("button", name="Delete", exact=True).click()
     admin_user_page.page.wait_for_timeout(1500)
     assert "already exists" in admin_user_page.visible_text().lower() or "success" in admin_user_page.visible_text().lower()
+
+
+@pytest.mark.positive
+@pytest.mark.admin_panel
+def test_admin_user_010_view_devices_action(admin_user_page, dummy_user):
+    """ADM-094: The View Devices action for a user row opens without error."""
+    row = _find_row_by_mobile(admin_user_page, dummy_user["mobile"])
+    assert row.count() == 1
+    link = admin_user_page.view_devices_link(row)
+    assert link.count() == 1, "Expected a View Devices ('Device') link on the user row"
+    link.click()
+    admin_user_page.page.wait_for_timeout(1500)
+    assert admin_user_page.page.locator(".cdk-overlay-container, .p-dialog").count() > 0 or "/device" in admin_user_page.page.url, (
+        "Expected View Devices to open a device view (dialog or dedicated page)"
+    )
+    admin_user_page.close_device_list_dialog()

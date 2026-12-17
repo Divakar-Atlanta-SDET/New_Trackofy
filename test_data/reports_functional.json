@@ -16,9 +16,9 @@
       "description": "Driver & Safety category"
     },
     {
-      "category": "BMS & Sensors",
+      "category": "Others",
       "report_count": 6,
-      "description": "BMS & Sensors category"
+      "description": "Others category (renamed from BMS & Sensors)"
     }
   ],
   "report_tabs": [

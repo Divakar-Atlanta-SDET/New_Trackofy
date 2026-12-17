@@ -36,7 +36,7 @@ def test_rep_com_011_select_valid_date_range(page, config, credentials):
 def test_rep_com_016_select_single_vehicle(page, config, credentials):
     """REP-COM-016: Select one vehicle and verify it is reflected in filters."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     assert reports_page.is_submit_enabled(), "Generate button not enabled after vehicle selection"
 
@@ -46,7 +46,7 @@ def test_rep_com_016_select_single_vehicle(page, config, credentials):
 def test_rep_com_017_select_all_vehicles(page, config, credentials):
     """REP-COM-017: Select multiple vehicles (Select All) and verify reflected in filters."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_all_vehicles()
     assert reports_page.is_submit_enabled(), "Generate button not enabled after Select All"
 
@@ -57,7 +57,7 @@ def test_rep_com_019_export_report_successfully(page, config, credentials):
     """REP-COM-019: Export generated report - download succeeds."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.generate_standard_report(
-        "Fleet Summary",
+        reports_page.default_standard_report_name(),
         start_date=REPORT_START_DATE,
         end_date=REPORT_END_DATE,
         vehicle_name=REPORT_TEST_VEHICLE_NAME,

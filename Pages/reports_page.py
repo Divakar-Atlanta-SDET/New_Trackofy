@@ -3,6 +3,7 @@ import time
 from datetime import datetime
 from playwright.sync_api import Locator, Page
 from Pages.base_page import BasePage
+from components.calendar import Calendar
 from components.navbar import Navbar
 from data.reports import STANDARD_REPORT_NAMES, STANDARD_REPORTS
 
@@ -233,14 +234,37 @@ class ReportsPage(BasePage):
         except AssertionError:
             return False
 
+    def default_standard_report_name(self) -> str:
+        """The first standard report that actually exists in the current
+        catalog, for tests that just need *some* report to exercise
+        generic behavior (columns, KPI table, schedule, downloads) and
+        don't care which one. Resolved live rather than hardcoded --
+        "Fleet Summary" used to serve this role but is missing specifically
+        from postgres.trackofy.com's catalog (confirmed 2026-10-29) while
+        present elsewhere, which broke every test on that host that assumed
+        it would always exist."""
+        for name in STANDARD_REPORT_NAMES:
+            if self.is_standard_report_available(name):
+                return name
+        raise AssertionError("No standard report is available in the current catalog")
+
     def wait_for_standard_categories(self):
+        # The 4th category's label isn't stable across environments (seen
+        # as "BMS & Sensors" on staging.trackofy.com but "Others" on
+        # postgres.trackofy.com -- confirmed live 2026-10-28). Hardcoding
+        # that name here blocked every standard-report test on the latter
+        # host. The 3 other category names are stable everywhere observed,
+        # so only those are checked by name; the 4th category is confirmed
+        # structurally instead (a 4th "N reports" category block present),
+        # which doesn't care what it's actually labeled.
         self.page.wait_for_function(
             """() => {
                 const text = document.body.innerText || '';
-                return text.includes('Fleet Performance')
+                const stableNamesPresent = text.includes('Fleet Performance')
                     && text.includes('Trips & Movement')
-                    && text.includes('Driver & Safety')
-                    && text.includes('BMS & Sensors');
+                    && text.includes('Driver & Safety');
+                if (!stableNamesPresent) return false;
+                return (text.match(/\\d+\\s+reports?/g) || []).length >= 4;
             }""",
             timeout=self.DEFAULT_TIMEOUT_MS,
         )
@@ -770,7 +794,13 @@ class ReportsPage(BasePage):
             self._type_date_textbox("From", from_date or "")
             self._type_date_textbox("To", to_date or "")
         elif schedule_till_day_name:
-            self.page.get_by_role("button", name="Open calendar").click()
+            # "Open calendar" opens an Angular Material mat-calendar that starts on the
+            # current month; a target day earlier than today rolls into next month (see
+            # below), which needs an explicit Next-month click -- the calendar doesn't
+            # show next month's days until navigated there. Reuses the shared Calendar
+            # component (components/calendar.py) rather than hand-rolling navigation here.
+            calendar = Calendar(self.page, self.page.get_by_role("button", name="Open calendar"))
+            calendar.open_calendar()
             target_day = int(schedule_till_day_name)
             today = datetime.now()
             target_date = today.replace(day=target_day)
@@ -779,10 +809,8 @@ class ReportsPage(BasePage):
                     target_date = target_date.replace(year=today.year + 1, month=1)
                 else:
                     target_date = target_date.replace(month=today.month + 1)
-            calendar_day_label = f"{target_date.day} {target_date.strftime('%B %Y')}"
-            calendar_day_button = self.page.get_by_role("button", name=calendar_day_label, exact=True)
-            self.wait_for_visible(calendar_day_button)
-            calendar_day_button.click()
+                calendar.next_month()
+            calendar.select_date(str(target_date.day))
 
         schedule_time_input = self.page.get_by_role("combobox", name="Schedule Time")
         if schedule_time_input.count() == 0:
@@ -1032,7 +1060,7 @@ class ReportsPage(BasePage):
         except Exception:
             return False
         return bool(self.standard_catalog_names()) and self.contains_any_text(
-            ["Fleet Performance", "Trips & Movement", "Driver & Safety", "BMS & Sensors"]
+            ["Fleet Performance", "Trips & Movement", "Driver & Safety", "Others"]
         )
 
     def custom_catalog_visible(self) -> bool:

@@ -1,6 +1,7 @@
 from playwright.sync_api import Locator, Page
 
 from Pages.base_page import BasePage
+from components.admin_table_controls import AdminTableControls
 
 
 class AdminPlanPage(BasePage):
@@ -9,6 +10,7 @@ class AdminPlanPage(BasePage):
 
     def __init__(self, page: Page):
         super().__init__(page)
+        self.table = AdminTableControls(page, entity="plans")
         # Confirmed live: Plan Name has a real id ("planName") -- reachable
         # via get_by_label. BillType* also has a real id, but "Currency*"'s
         # label incorrectly shares BillType's id (a real, confirmed bug --
@@ -74,6 +76,15 @@ class AdminPlanPage(BasePage):
         already pre-filled."""
         self.page.get_by_role("checkbox").nth(index).click()
         self.page.wait_for_timeout(500)
+
+    def menu_item_checked(self, index: int = 0) -> bool:
+        return self.page.get_by_role("checkbox").nth(index).is_checked()
+
+    def payment_amount_input(self, row_index: int = 0) -> Locator:
+        # Confirmed live: each Payment Type row has 2 inputs -- its own
+        # checkbox (index 0) and its amount field (index 1, a PrimeNG
+        # p-inputnumber with no distinguishing type attribute).
+        return self.payment_type_table().locator("tbody tr").nth(row_index).locator("input").nth(1)
 
     def fill_required_fields(self, plan_name: str, bill_type: str, selling_amount: str, description: str = ""):
         self.plan_name_input.fill(plan_name)
@@ -142,7 +153,7 @@ class AdminPlanPage(BasePage):
         self.page.wait_for_timeout(1000)
 
     def rows(self) -> Locator:
-        return self.page.locator("table tbody tr")
+        return self.table.rows
 
     def row_by_name(self, name: str) -> Locator:
         return self.rows().filter(has_text=name).first

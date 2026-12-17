@@ -49,18 +49,22 @@ def test_admin_smoke_001_dashboard_loads(admin_dashboard_page, config):
     ],
 )
 def test_admin_smoke_002_billing_dashboard_loads(admin_dashboard_page, config, path):
-    """Reverified 2026-09-14 (new finding, same shape as Bug #62): this
-    route silently redirects to /admin/dashboard instead of loading its
-    own page -- confirmed live 3x. The original assertions here (a
-    "Billing" heading plus 9 named sub-sections) never matched real,
-    current behavior; pinned to the real, confirmed-broken behavior
-    instead, matching how Bug #62's own regression test is written."""
+    """Regression pin for Bug #111 -- the redirect-away behavior
+    previously pinned here (same shape as Bug #62) is gone: this route
+    now loads its own real page (confirmed live 2026-09-19). But it
+    immediately renders a raw, unhandled backend SQL error verbatim in
+    the page body -- including an internal server IP, DB driver, database
+    name, and the full failing query (missing table tbl_dealer_licenses)
+    -- a functional bug and an information-disclosure issue. See
+    Bug_Report.md #111."""
     page = admin_dashboard_page.page
     page.goto(f"{config['base_url']}{path}")
     page.wait_for_timeout(2000)
-    assert page.url.rstrip("/").endswith("/admin/dashboard"), (
-        f"{path} no longer redirects to /admin/dashboard (now {page.url}) -- "
-        "may now be fixed; update this test to verify the real page instead"
+    assert page.url.rstrip("/").endswith("/billing/dashboard"), f"Expected to stay on {path}, got {page.url}"
+    body = page.locator("body").inner_text()
+    assert "SQLSTATE" in body, (
+        "Billing Dashboard no longer shows a raw SQL error -- this bug may be fixed; "
+        "update this test to verify the real, working widgets instead"
     )
 
 

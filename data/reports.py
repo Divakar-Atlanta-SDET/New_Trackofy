@@ -1,5 +1,11 @@
 STANDARD_REPORTS = [
     {
+        # Confirmed 2026-10-29: missing specifically from postgres.trackofy.com's
+        # catalog, but present on other environments (staging/production) --
+        # an environment-specific gap, not a universal removal. Kept in this
+        # canonical list; tests that need it guard with
+        # is_standard_report_available("Fleet Summary") and skip only where
+        # it's actually absent, rather than assuming it's gone everywhere.
         "name": "Fleet Summary",
         "fields": ["Select Vehicles *", "Filter By", "Report columns", "Vehicle No", "Distance"],
     },

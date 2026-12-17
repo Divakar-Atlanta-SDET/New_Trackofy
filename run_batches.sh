@@ -1,11 +1,19 @@
 #!/bin/bash
-# Runs the full prod regression suite in small, serial (no xdist) batches so
+# Runs the full regression suite in small, serial (no xdist) batches so
 # only one browser process is ever alive at a time -- avoids the resource
 # exhaustion that was freezing the machine under -n 4 parallel execution.
 # Each batch gets its own log file so progress survives any single crash/
 # interruption: on resume, just skip batches whose log already has EXIT_CODE=.
+#
+# Usage: ./run_batches.sh [env]   -- env defaults to "prod" (unchanged
+# default behavior); pass e.g. "staging" to target a different
+# environments/*.yaml. Logs go to batch_logs_<env>/ so runs against
+# different environments never collide or wrongly skip each other's work.
 cd "/c/Users/Vaibhav/OneDrive/Desktop/asset managmeent testing"
 PY="./venv1/Scripts/python.exe"
+ENV_NAME="${1:-prod}"
+LOG_DIR="batch_logs_${ENV_NAME}"
+mkdir -p "$LOG_DIR"
 shopt -s nullglob
 
 declare -a BATCHES=(
@@ -22,6 +30,7 @@ declare -a BATCHES=(
   "func_dashboard|Tests/functional/test_dashboard_*.py"
   "func_main|Tests/functional/test_main_*.py"
   "func_can|Tests/functional/test_can_*.py"
+  "func_alerts|Tests/functional/test_alerts_*.py"
   "positive|Tests/positive"
   "negative|Tests/negative"
   "edgecase|Tests/edgecase"
@@ -35,7 +44,7 @@ declare -a BATCHES=(
 for entry in "${BATCHES[@]}"; do
   name="${entry%%|*}"
   path_pattern="${entry#*|}"
-  log="batch_logs/${name}.log"
+  log="${LOG_DIR}/${name}.log"
 
   if grep -q "^EXIT_CODE=" "$log" 2>/dev/null; then
     echo "=== SKIP $name (already completed, see $log) ==="
@@ -55,7 +64,7 @@ for entry in "${BATCHES[@]}"; do
   esac
 
   echo "=== RUNNING $name (${#args[@]} path(s)) ==="
-  "$PY" -m pytest --env=prod -v "${args[@]}" > "$log" 2>&1
+  "$PY" -m pytest --env="$ENV_NAME" -v "${args[@]}" > "$log" 2>&1
   echo "EXIT_CODE=$?" >> "$log"
   echo "=== DONE $name, $(grep EXIT_CODE "$log" | tail -1) ==="
 done

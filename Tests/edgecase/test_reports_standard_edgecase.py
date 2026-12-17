@@ -49,6 +49,14 @@ def test_rep_com_008_no_data_range_report(page, config, credentials):
 def test_rep_com_009_large_vehicle_date_range(page, config, credentials):
     """REP-COM-009: Generate report for large vehicle/date range without UI failure."""
     reports_page = login_and_open_reports(page, config, credentials)
+    if not reports_page.is_standard_report_available("Fleet Summary"):
+        pytest.skip(
+            "Fleet Summary not available in this environment's catalog (confirmed "
+            "2026-10-29 missing specifically on postgres.trackofy.com while present "
+            "elsewhere). This test relies on its unique no-date-filter behavior "
+            "(Generate enables right after selecting vehicles alone), which no "
+            "other standard report shares."
+        )
     reports_page.open_standard_report_form("Fleet Summary")
     reports_page.select_all_vehicles()
     assert reports_page.is_submit_enabled(), "Generate not enabled after selecting all vehicles"
@@ -159,7 +167,7 @@ def test_rep_page_refresh_mid_workflow_recovers(page, config, credentials):
     test_rep_rel_008_009_stale_response_does_not_win below; this test
     previously mislabeled itself with those IDs)."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     # Refresh mid-workflow
     reports_page.refresh()
@@ -176,6 +184,13 @@ def test_rep_rel_003_rapid_generate_clicks_no_duplicate_requests(page, config, c
     """REP-REL-003: Rapidly clicking Generate is prevented or safely handled --
     it must not fire a pile of duplicate report requests."""
     reports_page = login_and_open_reports(page, config, credentials)
+    if not reports_page.is_standard_report_available("Fleet Summary"):
+        pytest.skip(
+            "Fleet Summary not available in this environment's catalog (confirmed "
+            "2026-10-29 missing specifically on postgres.trackofy.com while present "
+            "elsewhere). This test tracks requests to its specific fleet_summary_new "
+            "endpoint, which no other report shares."
+        )
     reports_page.open_standard_report_form("Fleet Summary")
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
 
@@ -240,6 +255,13 @@ def test_rep_rel_006_session_expiry_during_generation_no_false_success(page, con
     """REP-REL-006: A 401 on the report-generation API (simulating an expired
     session) must not be shown as a successful report."""
     reports_page = login_and_open_reports(page, config, credentials)
+    if not reports_page.is_standard_report_available("Fleet Summary"):
+        pytest.skip(
+            "Fleet Summary not available in this environment's catalog (confirmed "
+            "2026-10-29 missing specifically on postgres.trackofy.com while present "
+            "elsewhere). This test intercepts its specific fleet_summary_new "
+            "endpoint, which no other report shares."
+        )
     reports_page.open_standard_report_form("Fleet Summary")
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
 
@@ -265,7 +287,7 @@ def test_rep_rel_007_session_expiry_during_download(page, config, credentials):
     session) is handled safely -- no false "downloaded" confirmation."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.generate_standard_report(
-        "Fleet Summary",
+        reports_page.default_standard_report_name(),
         start_date=REPORT_START_DATE,
         end_date=REPORT_END_DATE,
         vehicle_name=REPORT_TEST_VEHICLE_NAME,
@@ -296,6 +318,13 @@ def test_rep_rel_008_009_stale_response_does_not_win(page, config, credentials):
     Complements the KPI-card-level regression pin for the same underlying issue
     (Bug_Report.md #18) by checking the report TABLE itself, not just the KPIs."""
     reports_page = login_and_open_reports(page, config, credentials)
+    if not reports_page.is_standard_report_available("Fleet Summary"):
+        pytest.skip(
+            "Fleet Summary not available in this environment's catalog (confirmed "
+            "2026-10-29 missing specifically on postgres.trackofy.com while present "
+            "elsewhere). This test intercepts its specific fleet_summary_new "
+            "endpoint, which no other report shares."
+        )
     reports_page.open_standard_report_form("Fleet Summary")
 
     first_seen = {"done": False}
@@ -332,12 +361,13 @@ def test_rep_rel_010_browser_back_forward_around_reports(page, config, credentia
     """REP-REL-010: Using the browser Back/Forward around Reports initializes
     correctly, without corrupted/stuck state."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    report_name = reports_page.default_standard_report_name()
+    reports_page.open_standard_report_form(report_name)
     page.go_back()
     page.wait_for_timeout(1000)
     page.go_forward()
     page.wait_for_timeout(1000)
-    assert reports_page.standard_catalog_visible() or reports_page.contains_texts(["Fleet Summary"]), (
+    assert reports_page.standard_catalog_visible() or reports_page.contains_texts([report_name]), (
         "Reports did not recover to a usable state after browser Back/Forward"
     )
 

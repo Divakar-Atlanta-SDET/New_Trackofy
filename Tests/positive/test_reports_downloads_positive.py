@@ -61,7 +61,7 @@ def test_rep_dl_122_export_report_to_excel(page, config, credentials):
     """REP-DL-122: Export generated report to Excel and verify download."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.generate_standard_report(
-        "Fleet Summary",
+        reports_page.default_standard_report_name(),
         start_date=REPORT_START_DATE,
         end_date=REPORT_END_DATE,
         vehicle_name=REPORT_TEST_VEHICLE_NAME,
@@ -84,7 +84,7 @@ def test_rep_dl_123_export_report_to_csv(page, config, credentials):
     """REP-DL-123: Export generated report to CSV and verify download."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.generate_standard_report(
-        "Fleet Summary",
+        reports_page.default_standard_report_name(),
         start_date=REPORT_START_DATE,
         end_date=REPORT_END_DATE,
         vehicle_name=REPORT_TEST_VEHICLE_NAME,

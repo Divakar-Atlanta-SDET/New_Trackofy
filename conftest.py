@@ -23,6 +23,8 @@ from Pages.vehicle_performance_page import VehiclePerformancePage
 from Pages.location_control_page import LocationControlPage
 from Pages.alert_config_page import AlertConfigPage, GeofenceAlertPage, AisAlertPage
 from Pages.route_page import RouteManagementPage
+from Pages.trip_management_page import TripManagementPage
+from Pages.cost_configuration_page import CostTypesPage
 from Pages.reports_page import ReportsPage
 from Pages.home_page import HomePage
 from Pages.administrator_page import AdministratorPage
@@ -42,6 +44,8 @@ from Pages.admin_user_page import AdminUserPage
 from Pages.admin_device_page import AdminDevicePage
 from Pages.admin_plan_page import AdminPlanPage
 from Pages.admin_tax_page import AdminTaxPage
+from Pages.admin_configuration_page import AdminConfigurationPage
+from Pages.admin_profile_page import AdminProfilePage
 from Pages.can_dashboard_page import CanDashboardPage
 from Pages.can_unit_page import CanUnitPage
 from Pages.can_trends_page import CanTrendsPage
@@ -51,6 +55,9 @@ from Pages.can_settings_page import CanSettingsPage
 
 
 load_dotenv()
+
+# Advanced Alerts fixtures + markers (API client, QA-record guard/cleanup) live in their own module.
+pytest_plugins = ["Utils.alerts_fixtures", "Utils.driver_fixtures", "Utils.route_fixtures", "Utils.trip_fixtures"]
 
 AUTH_STATE_DIR = Path(__file__).parent / ".auth"
 AUTH_STATE_MAX_AGE_SECONDS = 30 * 60
@@ -216,6 +223,9 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "responsive: responsive-viewport smoke checks")
     config.addinivalue_line(
         "markers", "allow_server_error: test intentionally mocks/triggers a server error, skip the global 5xx check"
+    )
+    config.addinivalue_line(
+        "markers", "slow: run only deliberately (exclude with -m 'not slow') - leaves permanent, non-reversible account state"
     )
 
 
@@ -587,6 +597,28 @@ def route_page(settings_menu):
 
 
 @pytest.fixture
+def trip_management_page(settings_menu):
+    """Log in, open Settings, and land on the Trip Management list."""
+    settings_menu.open_trip_management()
+    page = TripManagementPage(settings_menu.page)
+    page.wait_for_visible(page.heading)
+    page.page.wait_for_timeout(1500)
+    page.reopen = settings_menu.open_trip_management
+    return page
+
+
+@pytest.fixture
+def cost_types_page(settings_menu):
+    """Log in, open Settings, and land on the Cost Configuration (Cost Types) list."""
+    settings_menu.open_cost_configuration()
+    page = CostTypesPage(settings_menu.page)
+    page.wait_for_visible(page.heading)
+    page.page.wait_for_timeout(1500)
+    page.reopen = settings_menu.open_cost_configuration
+    return page
+
+
+@pytest.fixture
 def reports_page(authenticated_page):
     """Log in and open the Reports module, defaulted to the Standard tab.
 
@@ -738,7 +770,7 @@ def admin_user_page(admin_authenticated_page, config):
 
 @pytest.fixture
 def admin_dealer_page(admin_authenticated_page, config):
-    admin_dealer_page = AdminUserPage(admin_authenticated_page)
+    admin_dealer_page = AdminUserPage(admin_authenticated_page, entity="dealers")
     admin_dealer_page.open(config["base_url"], path="manage-dealer")
     return admin_dealer_page
 
@@ -751,6 +783,16 @@ def admin_device_page(admin_authenticated_page):
 @pytest.fixture
 def admin_plan_page(admin_authenticated_page):
     return AdminPlanPage(admin_authenticated_page)
+
+
+@pytest.fixture
+def admin_configuration_page(admin_authenticated_page):
+    return AdminConfigurationPage(admin_authenticated_page)
+
+
+@pytest.fixture
+def admin_profile_page(admin_authenticated_page):
+    return AdminProfilePage(admin_authenticated_page)
 
 
 @pytest.fixture

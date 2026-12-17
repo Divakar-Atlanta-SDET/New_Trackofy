@@ -64,7 +64,9 @@ def test_rep_std_047_open_driver_safety_category(page, config, credentials):
 @pytest.mark.functional
 @pytest.mark.reports
 def test_rep_std_064_open_bms_sensors_category(page, config, credentials):
-    """REP-STD-064: Open BMS & Sensors category and verify reports listed."""
+    """REP-STD-064: Open the 4th standard-report category (renamed from
+    "BMS & Sensors" to "Others" across all environments) and verify
+    reports listed."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.wait_for_standard_categories()
-    assert reports_page.contains_texts(["BMS"]), "BMS & Sensors category not visible"
+    assert reports_page.contains_texts(["Others"]), "Others category not visible"

@@ -24,6 +24,8 @@ def login_and_open_reports(page, config, credentials):
 def test_rep_com_006_generate_without_required_data(page, config, credentials, report_data):
     """REP-COM-006: Generate report without selecting vehicle - generation is prevented."""
     reports_page = login_and_open_reports(page, config, credentials)
+    if not reports_page.is_standard_report_available(report_data["report_name"]):
+        pytest.skip(f"Report '{report_data['report_name']}' not available in this environment's catalog")
     reports_page.open_standard_report_form(report_data["report_name"])
     assert not reports_page.is_submit_enabled(), (
         f"Generate button should be disabled without vehicle for {report_data['report_name']}"
@@ -37,7 +39,7 @@ def test_rep_com_007_report_api_error_handling(page, config, credentials):
     reports_page = login_and_open_reports(page, config, credentials)
     # Intercept and abort a report generation API call
     page.route("**/api/report/**", lambda route: route.abort())
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     reports_page.click_fetch()
     page.wait_for_timeout(3000)
@@ -71,7 +73,7 @@ def test_rep_com_020_export_failure_handling(page, config, credentials):
     """REP-COM-020: Export service fails - error shown, no false download."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.generate_standard_report(
-        "Fleet Summary",
+        reports_page.default_standard_report_name(),
         start_date=REPORT_START_DATE,
         end_date=REPORT_END_DATE,
         vehicle_name=REPORT_TEST_VEHICLE_NAME,

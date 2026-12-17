@@ -23,12 +23,18 @@ def login_and_open_reports(page, config, credentials):
 @pytest.mark.functional
 @pytest.mark.reports
 def test_supp_excel_export_contains_all_records_not_just_page_one(page, config, credentials):
-    """Extends REP-DL-134's CSV-truncation check to Excel: an all-vehicles Fleet
-    Summary export to .xlsx must include every record, not just the first page."""
+    """Extends REP-DL-134's CSV-truncation check to Excel: an all-vehicles
+    report export to .xlsx must include every record, not just the first
+    page. (Previously used Fleet Summary as the example report; missing from
+    postgres.trackofy.com's catalog specifically as of 2026-10-29 while
+    present elsewhere -- this test doesn't depend on Fleet Summary
+    specifically, just needs a report with an Excel export button, so it
+    now resolves whatever report is actually available regardless of
+    environment.)"""
     import openpyxl
 
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_all_vehicles()
     reports_page.click_fetch()
     reports_page.wait_for_table()
@@ -120,16 +126,21 @@ def test_supp_distance_consistent_between_distance_chart_and_cumulative_distance
 def test_supp_report_catalog_cards_keyboard_activatable(page, config, credentials):
     """Extends REP-REL-011 (which only covers the Standard/Custom/Schedule tabs)
     to the report catalog cards themselves: a report card reachable by keyboard
-    Tab can be opened with Enter, not just a mouse click."""
+    Tab can be opened with Enter, not just a mouse click. (Previously targeted
+    the "Fleet Summary" card specifically; missing from postgres.trackofy.com's
+    catalog specifically as of 2026-10-29 while present elsewhere -- this is a
+    generic keyboard-accessibility check, not specific to that report, so it
+    targets whichever report is actually available regardless of environment.)"""
     reports_page = login_and_open_reports(page, config, credentials)
-    fleet_summary_card = page.get_by_role("button", name=re.compile(r"\bFleet Summary\b"))
-    reports_page.wait_for_visible(fleet_summary_card.first)
-    fleet_summary_card.first.focus()
+    report_name = reports_page.default_standard_report_name()
+    report_card = page.get_by_role("button", name=re.compile(rf"\b{re.escape(report_name)}\b"))
+    reports_page.wait_for_visible(report_card.first)
+    report_card.first.focus()
     focused_text = page.evaluate("() => document.activeElement ? document.activeElement.textContent : ''")
-    assert "Fleet Summary" in focused_text, "Fleet Summary report card did not receive keyboard focus"
+    assert report_name in focused_text, f"{report_name} report card did not receive keyboard focus"
 
     page.keyboard.press("Enter")
     reports_page.wait_for_visible(page.get_by_text("Configure report filters", exact=False).first)
-    assert reports_page.contains_texts(["Fleet Summary", "Configure report filters"]), (
+    assert reports_page.contains_texts([report_name, "Configure report filters"]), (
         "Enter on a keyboard-focused report card should open its configuration form"
     )

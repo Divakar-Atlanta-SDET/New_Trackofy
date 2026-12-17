@@ -1,6 +1,9 @@
+import re
+
 from playwright.sync_api import Locator, Page
 
 from Pages.base_page import BasePage
+from components.admin_table_controls import AdminTableControls
 
 
 class AdminDevicePage(BasePage):
@@ -20,6 +23,7 @@ class AdminDevicePage(BasePage):
 
     def __init__(self, page: Page):
         super().__init__(page)
+        self.table = AdminTableControls(page, entity="devices")
         # Confirmed live: UserType/Protocol are PrimeNG p-select comboboxes
         # whose <label for=...> doesn't resolve via get_by_label (the
         # label's `for` id doesn't match the rendered combobox element) --
@@ -148,13 +152,19 @@ class AdminDevicePage(BasePage):
     def search(self, query: str):
         # Confirmed live: same broken-search pattern as Manage User (Bug
         # #56) -- this box does not actually filter the list either.
+        # wait_for_loading_to_finish() checks Material-spinner selectors
+        # that don't exist on this PrimeNG page (a near-instant no-op) --
+        # the real settle signal is the table's own skeleton loader, same
+        # as every other Admin Panel list (see AdminTableControls); a flat
+        # 1000ms alone was confirmed live to sometimes read a still-
+        # mid-render row count (e.g. 7 of the real 10).
         self.search_input.fill(query)
         self.search_input.press("Enter")
         self.wait_for_loading_to_finish()
-        self.page.wait_for_timeout(1000)
+        self.table.wait_for_skeleton_rows_to_clear()
 
     def rows(self) -> Locator:
-        return self.page.locator("table tbody tr")
+        return self.table.rows
 
     def row_by_imei(self, imei: str) -> Locator:
         return self.rows().filter(has_text=imei).first
@@ -227,6 +237,200 @@ class AdminDevicePage(BasePage):
             if attempt < max_attempts - 1:
                 self.page.wait_for_timeout(2000)
         return row
+
+    # ------------------------------------------------------------- Bulk Upload Device
+    # Confirmed live: User Type/Protocol are unlabeled comboboxes (same
+    # positional-access shape as Add Device); selecting User Type reveals
+    # an additional required owner selector ("Dealer *" or, for End User,
+    # a fuller End User*/Vehicle Type*/Vehicle Icon* set matching Add
+    # Device's own "assign in one step" shape) plus a native file input
+    # (accept=".csv") behind a "Choose" button, with a real client-side
+    # "Oops, Wrong Format! We only accept .csv files." rejection message
+    # for a non-CSV file.
+    def open_bulk_upload(self, base_url: str):
+        self.page.goto(f"{base_url}/admin/device/upload-device")
+        self.expect_path("/admin/device/upload-device")
+
+    def bulk_download_format_button(self) -> Locator:
+        return self.page.get_by_role("button", name="Download Format")
+
+    def bulk_user_type_combobox(self) -> Locator:
+        return self.page.get_by_role("combobox").nth(0)
+
+    def bulk_protocol_combobox(self) -> Locator:
+        return self.page.get_by_role("combobox").nth(1)
+
+    def bulk_file_input(self) -> Locator:
+        return self.page.locator("input[type=file]")
+
+    def bulk_upload_button(self) -> Locator:
+        return self.page.get_by_role("button", name="Upload Device")
+
+    def select_bulk_user_type(self, value: str):
+        self.bulk_user_type_combobox().click()
+        self.page.wait_for_timeout(400)
+        self.page.get_by_role("option", name=value, exact=True).click()
+        self.page.wait_for_timeout(400)
+
+    def select_bulk_protocol(self, value: str = ""):
+        self.bulk_protocol_combobox().click()
+        self.page.wait_for_timeout(400)
+        options = self.page.get_by_role("option")
+        (options.filter(has_text=value).first if value else options.first).click()
+        self.page.wait_for_timeout(400)
+
+    # ------------------------------------------------------------- Migrate Device
+    # Confirmed live: all 4 tabs (End User To End User / Dealer To Dealer /
+    # Rollback device from End User / Rollback device from Dealer) render
+    # their own copy of the form in the DOM at once (same "inactive tab
+    # still present, just hidden" shape as Manage Device's dual search
+    # boxes) -- every locator here is scoped to .first (or the active
+    # get_by_role("tabpanel").first), matching the tab that's actually
+    # visible/interactive.
+    MIGRATE_TABS = [
+        "End User To End User",
+        "Dealer To Dealer",
+        "Rollback device from End User",
+        "Rollback device from Dealer",
+    ]
+
+    def open_migrate_device(self, base_url: str):
+        self.page.goto(f"{base_url}/admin/device/migrate-device")
+        self.expect_path("/admin/device/migrate-device")
+
+    def migrate_tab(self, name: str) -> Locator:
+        return self.page.get_by_role("tab", name=name, exact=True)
+
+    def select_migrate_tab(self, name: str):
+        self.migrate_tab(name).click()
+        self.page.wait_for_timeout(600)
+
+    def active_migrate_tabpanel(self) -> Locator:
+        return self.page.get_by_role("tabpanel").first
+
+    def migrate_remark_input(self) -> Locator:
+        return self.page.get_by_placeholder("Enter Your Remark....").first
+
+    def migrate_devices_button(self) -> Locator:
+        return self.page.get_by_role("button", name="Migrate Devices").first
+
+    def migrate_owner_combobox(self, index: int) -> Locator:
+        return self.active_migrate_tabpanel().get_by_role("combobox").nth(index)
+
+    def select_migrate_owner(self, index: int, name_prefix: str, expect_text: str):
+        """Same p-autocomplete mechanism as Add Device's End User search --
+        searches the source (index 0) or target (index 1) owner field by
+        name-prefix and selects the suggestion matching `expect_text`."""
+        combobox = self.migrate_owner_combobox(index)
+        combobox.click()
+        combobox.press_sequentially(name_prefix[:4], delay=80)
+        suggestion = self.page.get_by_text(expect_text, exact=False).first
+        self.wait_for_visible(suggestion, timeout=8000)
+        suggestion.click()
+        self.page.wait_for_timeout(500)
+
+    # ------------------------------------------------------------- Device Distribution
+    DISTRIBUTION_KPI_NAMES = [
+        "Total Devices",
+        "Assign Devices",
+        "Unassign Devices",
+        "Total Dealers",
+        "Total End Users",
+    ]
+
+    def open_device_distribution(self, base_url: str):
+        self.page.goto(f"{base_url}/admin/device/device-distribution")
+        self.expect_path("/admin/device/device-distribution")
+
+    def wait_for_distribution_loaded(self, timeout_ms: int = 10000):
+        # Confirmed live: the 5 KPI values populate asynchronously after
+        # the page itself is already interactive -- wait for a real
+        # comma-grouped number to appear rather than a fixed sleep.
+        self.page.wait_for_function(
+            "() => /Total Devices[\\s\\S]{0,20}[\\d,]+/.test(document.body.innerText)",
+            timeout=timeout_ms,
+        )
+
+    def distribution_kpi_value(self, name: str) -> str:
+        # Confirmed live: each KPI is "Name\n\nValue" (no shared card
+        # container role/label to scope by) -- read it positionally out
+        # of the page's own text using the label as an anchor.
+        match = re.search(rf"{re.escape(name)}\s*\n+\s*([\d,]+)", self.page.locator("body").inner_text())
+        return match.group(1) if match else ""
+
+    # Confirmed live: get_by_role("radio", name=...) only reaches these
+    # BEFORE the first selection -- selecting "Dealers" (or "Users")
+    # reveals a same-named p-autocomplete search field that reuses the
+    # SAME id ("dealer"/"user") as its own radio input, a real duplicate-
+    # id bug (same family as admin_plan_page.py's BillType/Currency
+    # sharing one id) that breaks both accessible-name computation and a
+    # bare #id CSS lookup once it appears. input#id disambiguates by tag.
+    DISTRIBUTION_FILTER_IDS = {"All": "all", "Dealers": "dealer", "Users": "user"}
+
+    def distribution_filter_radio(self, name: str) -> Locator:
+        return self.page.locator(f"input#{self.DISTRIBUTION_FILTER_IDS[name]}")
+
+    def is_distribution_filter_selected(self, name: str) -> bool:
+        return self.distribution_filter_radio(name).get_attribute("aria-checked") == "true"
+
+    def select_distribution_filter(self, name: str):
+        self.distribution_filter_radio(name).click(force=True)
+        self.page.wait_for_timeout(1000)
+
+    # ------------------------------------------------------------- Device Expiry
+    # Confirmed live: both tabs (Expiring Devices / Expired Devices) use
+    # the standard Admin Panel table-controls shape (search/export/clear/
+    # column-settings/pagination) -- AdminTableControls applies directly.
+    def open_device_expiry(self, base_url: str):
+        self.page.goto(f"{base_url}/admin/device/device-expiry")
+        self.expect_path("/admin/device/device-expiry")
+
+    def expiry_tab(self, name: str) -> Locator:
+        return self.page.get_by_role("tab", name=name, exact=True)
+
+    def select_expiry_tab(self, name: str):
+        self.expiry_tab(name).click()
+        self.page.wait_for_timeout(800)
+
+    def expiry_table(self) -> AdminTableControls:
+        return AdminTableControls(self.page, entity="devices")
+
+    # ------------------------------------------------------------- Search Device
+    SEARCH_DEVICE_PLACEHOLDERS = {
+        "IMEI": "Enter imei number",
+        "Mobile": "Enter mobile number",
+        "Vehicle No": "Enter vehicle number",
+    }
+
+    def open_search_device(self, base_url: str):
+        self.page.goto(f"{base_url}/admin/device/search")
+        self.expect_path("/admin/device/search")
+
+    def search_device_mode_radio(self, name: str) -> Locator:
+        return self.page.get_by_role("radio", name=name, exact=True)
+
+    def select_search_device_mode(self, name: str):
+        self.search_device_mode_radio(name).click()
+        self.page.wait_for_timeout(300)
+
+    def search_device_input(self) -> Locator:
+        return self.page.get_by_role("textbox")
+
+    def search_device_button(self) -> Locator:
+        return self.page.get_by_role("button", name="Search", exact=False)
+
+    def search_device_clear_button(self) -> Locator:
+        return self.page.get_by_role("button", name="Clear", exact=False)
+
+    def search_device_by(self, mode: str, value: str):
+        self.select_search_device_mode(mode)
+        self.search_device_input().fill(value)
+        self.page.wait_for_timeout(300)
+        self.search_device_button().click()
+        self.page.wait_for_timeout(1500)
+
+    def search_device_found_a_result(self) -> bool:
+        return "No Device Found" not in self.page.locator("body").inner_text()
 
     def unassign_device_in_dialog(self, imei: str):
         """Confirmed live: clicking this row's trash icon opens a

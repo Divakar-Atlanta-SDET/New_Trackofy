@@ -28,9 +28,11 @@ def test_rep_sch_boundary_schedule_times_accepted(page, config, credentials, tim
     claimed that ID by mistake, and never asserted anything at all."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.open_new_schedule_report_modal()
+    report_names = reports_page.available_schedule_report_names("Standard Report")
+    assert report_names, "No Standard Report options found in the schedule form"
     reports_page.fill_schedule_report_form(
         report_scope="Standard Report",
-        report_name="Fleet Summary",
+        report_name=report_names[0],
         frequency="Daily",
         schedule_time=time_data["schedule_time"],
         email_1="test@example.com",
@@ -60,9 +62,11 @@ def test_rep_sch_014_same_start_end_custom_date(page, config, credentials):
     yesterday = (datetime.now() - timedelta(days=1)).strftime("%m/%d/%Y")
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.open_new_schedule_report_modal()
+    report_names = reports_page.available_schedule_report_names("Standard Report")
+    assert report_names, "No Standard Report options found in the schedule form"
     reports_page.fill_schedule_report_form(
         report_scope="Standard Report",
-        report_name="Fleet Summary",
+        report_name=report_names[0],
         frequency="Custom",
         schedule_time="08:00",
         email_1="test@example.com",

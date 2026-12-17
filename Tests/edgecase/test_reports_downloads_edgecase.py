@@ -109,7 +109,7 @@ def test_rep_dl_134_all_vehicles_csv_export_contains_all_records_not_just_page_o
     from Utils.download_helper import read_csv_rows
 
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
 
     # Select ALL vehicles
     reports_page.select_all_vehicles()

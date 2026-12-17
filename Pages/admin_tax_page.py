@@ -3,6 +3,7 @@ import re
 from playwright.sync_api import Locator, Page
 
 from Pages.base_page import BasePage
+from components.admin_table_controls import AdminTableControls
 
 
 class AdminTaxPage(BasePage):
@@ -10,6 +11,7 @@ class AdminTaxPage(BasePage):
 
     def __init__(self, page: Page):
         super().__init__(page)
+        self.table = AdminTableControls(page, entity="taxes")
         # Confirmed live: get_by_label("Tax")/("Percent") is too broad --
         # it also case-insensitively matches the "Tax" nav menuitem and the
         # "Export taxes to .../Print taxes table" action buttons (their
@@ -38,12 +40,27 @@ class AdminTaxPage(BasePage):
         self.type_into(self.percent_input, percent)
         self.create_tax_button.click()
         self.wait_for_loading_to_finish()
+        # wait_for_loading_to_finish() checks Material-spinner selectors
+        # that don't exist on this PrimeNG page (a near-instant no-op,
+        # same gap already found on Unassign Device's search()), and this
+        # particular table refresh doesn't reliably show a .p-skeleton
+        # placeholder either (wait_for_skeleton_rows_to_clear can also
+        # return near-instantly) -- confirmed live the create-tax API call
+        # plus table refetch needs a few real seconds to settle before a
+        # search for the brand-new row reliably finds it.
+        self.page.wait_for_timeout(3000)
         if wait_for_row:
-            # Confirmed live: a "Success" toast fires before the table
-            # re-fetch finishes -- row_by_name() right after a fixed sleep
-            # can race a still-stale table. .count() doesn't auto-wait, so
-            # poll actual body text instead of a blind sleep.
-            self.wait_for_texts([name])
+            # Confirmed live (2026-09-19): the Tax List is not sorted
+            # newest-first, and this suite's own accumulated test data
+            # (plus other pre-existing rows) now exceeds one page -- a
+            # newly created row is real (create-tax-master API returns
+            # 200, and it's immediately findable via search) but is NOT
+            # necessarily on the default (page 1) view, so a plain
+            # wait_for_texts() body scan can time out even on a fully
+            # successful create. Searching for it directly both confirms
+            # creation and leaves the table filtered to just that row for
+            # any immediately-following row_by_name()/delete_icon() call.
+            self.table.search(name)
         self.page.wait_for_timeout(500)
 
     def is_create_button_enabled(self) -> bool:
@@ -59,15 +76,14 @@ class AdminTaxPage(BasePage):
         self.page.locator("p-skeleton").first.wait_for(state="hidden", timeout=self.DEFAULT_TIMEOUT_MS)
 
     def rows(self) -> Locator:
-        return self.page.locator("table tbody tr")
+        return self.table.rows
 
     def row_by_name(self, name: str) -> Locator:
         return self.rows().filter(has_text=name).first
 
     def total_count(self) -> int:
         self.wait_for_body_pattern(r"Showing\s+\d+\s+to\s+\d+\s+of\s+\d+\s+taxes?")
-        match = re.search(r"Showing\s+\d+\s+to\s+\d+\s+of\s+(\d+)\s+taxes?", self.visible_text())
-        return int(match.group(1)) if match else 0
+        return self.table.total_count()
 
     def edit_icon(self, row: Locator) -> Locator:
         # Confirmed live: bare <i class="pi pi-pencil">, no ptooltip and no

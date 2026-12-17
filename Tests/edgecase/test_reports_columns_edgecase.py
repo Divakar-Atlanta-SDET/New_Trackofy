@@ -21,7 +21,7 @@ def login_and_open_reports(page, config, credentials):
 def test_rep_col_009_deselect_all_optional_columns(page, config, credentials):
     """REP-COL-009: Edge Case - Deselect all optional columns and generate report."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     reports_page.uncheck_all_optional_columns()
     reports_page.click_fetch()
@@ -38,7 +38,7 @@ def test_rep_col_009_deselect_all_optional_columns(page, config, credentials):
 def test_rep_col_015_rapid_column_toggling(page, config, credentials):
     """REP-COL-015: Edge Case - Rapidly select and deselect columns."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     for _ in range(3):
         reports_page.toggle_report_column("Distance", check=False)
         reports_page.toggle_report_column("Distance", check=True)

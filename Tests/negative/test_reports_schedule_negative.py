@@ -53,6 +53,9 @@ def test_rep_sch_invalid_email_configs(page, config, credentials, config_data):
     tests are below."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.open_new_schedule_report_modal()
+    available = reports_page.available_schedule_report_names(config_data["report_scope"])
+    if config_data["report_name"] not in available:
+        pytest.skip(f"{config_data['report_name']} not available in this environment's schedule form")
     reports_page.fill_schedule_report_form(
         report_scope=config_data["report_scope"],
         report_name=config_data["report_name"],
@@ -97,11 +100,10 @@ def test_rep_sch_011_save_without_frequency(page, config, credentials):
     frequency validation is shown (Submit stays disabled)."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.open_new_schedule_report_modal()
-    reports_page.select_all_schedule_vehicles()
-    reports_page._open_combobox_options("Select Report Type")
-    reports_page._select_option("Standard Report")
+    report_names = reports_page.available_schedule_report_names("Standard Report")
+    assert report_names, "No Standard Report options found in the schedule form"
     reports_page._open_combobox_options("Select Standard Report")
-    reports_page._select_option("Fleet Summary")
+    reports_page._select_option(report_names[0])
     # Deliberately skip selecting a frequency.
     assert not reports_page.schedule_submit_enabled(), (
         "Submit should be disabled without a frequency selected"
@@ -116,9 +118,11 @@ def test_rep_sch_012_013_invalid_custom_date_range(page, config, credentials):
     date is rejected or shows validation."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.open_new_schedule_report_modal()
+    report_names = reports_page.available_schedule_report_names("Standard Report")
+    assert report_names, "No Standard Report options found in the schedule form"
     reports_page.fill_schedule_report_form(
         report_scope="Standard Report",
-        report_name="Fleet Summary",
+        report_name=report_names[0],
         frequency="Custom",
         schedule_time="08:00",
         email_1="test@example.com",

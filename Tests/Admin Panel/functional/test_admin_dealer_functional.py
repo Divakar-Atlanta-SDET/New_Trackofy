@@ -216,3 +216,115 @@ def test_admin_dealer_008_bug82_invalid_pin_code_silently_does_nothing_on_submit
     )
     assert dialog.is_visible(), "Expected the dialog to (still) stay open with no visible change on this silent failure"
     admin_dealer_page.close_wizard_dialog()
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_dealer_009_search_does_not_filter(admin_dealer_page):
+    """ADM-075: Regression pin -- same broken-search shape already
+    documented for Manage User/Unassign Device (Bug #56 family), confirmed
+    live on Manage Dealer too (see module docstring)."""
+    admin_dealer_page.wait_for_body_pattern(r"Showing \d+ to \d+ of \d+ dealers")
+    total_before = admin_dealer_page.showing_count_text()
+    admin_dealer_page.search("a_query_that_matches_nothing_real_zzz_qqq")
+    admin_dealer_page.page.wait_for_timeout(1000)
+    total_after = admin_dealer_page.showing_count_text()
+    assert total_after == total_before, (
+        "Search box appears to now filter Manage Dealer results -- Bug #56 may be fixed here; "
+        "update this test to assert real filtering instead of the broken behavior"
+    )
+    admin_dealer_page.clear_search()
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_dealer_010_required_first_name(admin_dealer_page):
+    """ADM-077: Next stays disabled with First Name blank.
+
+    Confirmed live 2026-09-18: right after filling the second field
+    (Mobile), Next can transiently report enabled for well under a
+    second (an Angular validation-settling race) before correctly
+    settling to disabled -- a short wait here previously misread that
+    transient state as the real one. 1000ms is enough to clear it
+    (confirmed consistent across repeated fresh runs)."""
+    admin_dealer_page.open_create()
+    admin_dealer_page.email_input().fill("fieldtest@example.com")
+    admin_dealer_page.mobile_input().fill("7000000021")
+    admin_dealer_page.page.wait_for_timeout(1000)
+    assert not admin_dealer_page.wizard_next_button().is_enabled(), "Expected Next disabled with First Name blank"
+    admin_dealer_page.close_wizard_dialog()
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_dealer_011_required_email(admin_dealer_page):
+    """ADM-078: Next stays disabled with Email blank.
+
+    Uses a 1000ms settle wait -- see test_admin_dealer_010's docstring for
+    the confirmed transient validation-settling race a shorter wait can
+    misread."""
+    admin_dealer_page.open_create()
+    admin_dealer_page.first_name_input().fill("FieldTest")
+    admin_dealer_page.mobile_input().fill("7000000022")
+    admin_dealer_page.page.wait_for_timeout(1000)
+    assert not admin_dealer_page.wizard_next_button().is_enabled(), "Expected Next disabled with Email blank"
+    admin_dealer_page.close_wizard_dialog()
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_dealer_012_invalid_email_format(admin_dealer_page):
+    """ADM-079: A malformed email is rejected.
+
+    Confirmed live 2026-09-18: same transient validation-settling race as
+    test_admin_dealer_010 -- a 500ms wait intermittently caught Next still
+    reporting enabled right after the last field was filled. 1000ms."""
+    admin_dealer_page.open_create()
+    admin_dealer_page.first_name_input().fill("FieldTest")
+    admin_dealer_page.email_input().fill("not-an-email")
+    admin_dealer_page.mobile_input().fill("7000000023")
+    admin_dealer_page.page.wait_for_timeout(1000)
+    assert not admin_dealer_page.wizard_next_button().is_enabled(), "Expected Next disabled with a malformed email"
+    admin_dealer_page.close_wizard_dialog()
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_dealer_013_required_mobile(admin_dealer_page):
+    """ADM-080: Next stays disabled with Mobile blank."""
+    admin_dealer_page.open_create()
+    admin_dealer_page.first_name_input().fill("FieldTest")
+    admin_dealer_page.email_input().fill("fieldtest2@example.com")
+    admin_dealer_page.page.wait_for_timeout(1000)
+    assert not admin_dealer_page.wizard_next_button().is_enabled(), "Expected Next disabled with Mobile blank"
+    admin_dealer_page.close_wizard_dialog()
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_dealer_014_invalid_mobile_format(admin_dealer_page):
+    """ADM-081: An invalid (non-numeric) mobile value is rejected."""
+    admin_dealer_page.open_create()
+    admin_dealer_page.first_name_input().fill("FieldTest")
+    admin_dealer_page.email_input().fill("fieldtest3@example.com")
+    admin_dealer_page.mobile_input().fill("123abc")
+    admin_dealer_page.page.wait_for_timeout(1000)
+    assert not admin_dealer_page.wizard_next_button().is_enabled(), "Expected Next disabled with an invalid mobile value"
+    admin_dealer_page.close_wizard_dialog()
+
+
+@pytest.mark.positive
+@pytest.mark.admin_panel
+def test_admin_dealer_015_view_devices_action(dummy_dealer):
+    """ADM-089: The View Devices action for a dealer row opens without error."""
+    page = dummy_dealer["page"]
+    row = _find_row_by_mobile(page, dummy_dealer["mobile"])
+    assert row.count() == 1
+    link = page.view_devices_link(row)
+    assert link.count() == 1, "Expected a View Devices ('Device') link on the dealer row"
+    link.click()
+    page.page.wait_for_timeout(1500)
+    assert page.page.locator(".cdk-overlay-container, .p-dialog").count() > 0 or "/device" in page.page.url, (
+        "Expected View Devices to open a device view (dialog or dedicated page)"
+    )
+    page.close_device_list_dialog()

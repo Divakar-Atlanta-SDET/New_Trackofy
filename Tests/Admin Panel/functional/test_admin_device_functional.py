@@ -18,6 +18,7 @@ inventory/customer data."""
 import re
 
 import pytest
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 
 def _device_count_from_row(row) -> int:
@@ -61,6 +62,64 @@ def test_admin_device_003_imei_search_autofills_serial_and_model(admin_device_pa
     admin_device_page.search_and_select_imei(REAL_UNASSIGNED_IMEI_PREFIX)
     assert admin_device_page.serial_no_input.input_value() != ""
     assert admin_device_page.device_model_input.input_value() != ""
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_device_009_required_user_type(admin_device_page, config):
+    """ADM-099: Assign Device stays disabled with User Type left unselected."""
+    admin_device_page.open_add_device(config["base_url"])
+    admin_device_page.page.wait_for_timeout(500)
+    assert not admin_device_page.is_assign_button_enabled(), "Expected Assign Device disabled with User Type unselected"
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_device_010_invalid_imei_no_suggestions(admin_device_page, config):
+    """ADM-100: IMEI format validation. Confirmed live: IMEI is an
+    autocomplete-only field (no free-text submission path) -- a
+    non-numeric/garbage query simply returns zero suggestions, so there
+    is no invalid IMEI a user could ever select in the first place."""
+    admin_device_page.open_add_device(config["base_url"])
+    admin_device_page.select_user_type("End User")
+    admin_device_page.imei_input.click()
+    admin_device_page.imei_input.press_sequentially("abcd", delay=80)
+    admin_device_page.page.wait_for_timeout(1000)
+    suggestions = admin_device_page.page.locator(".p-autocomplete-option")
+    assert suggestions.count() == 0, "Expected zero IMEI suggestions for a non-numeric query"
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_device_011_required_protocol(admin_device_page, config):
+    """ADM-102: Assign Device stays disabled with Protocol left unselected."""
+    admin_device_page.open_add_device(config["base_url"])
+    admin_device_page.select_user_type("End User")
+    admin_device_page.search_and_select_imei(REAL_UNASSIGNED_IMEI_PREFIX)
+    admin_device_page.mobile_input.fill("+919788726700")
+    admin_device_page.page.wait_for_timeout(500)
+    assert not admin_device_page.is_assign_button_enabled(), "Expected Assign Device disabled with Protocol unselected"
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_device_012_required_port(admin_device_page, config):
+    """ADM-103: Port No is required to submit.
+
+    Confirmed live: selecting a Protocol (e.g. AIS) auto-derives AND
+    locks a default Port No (rendered disabled) rather than leaving it
+    blank/editable -- Port is therefore always populated with a real
+    value by the time Protocol is set, and Assign Device only enables
+    once that has happened. This checks that Port No never sits blank
+    while enabled, whichever protocol is chosen."""
+    admin_device_page.open_add_device(config["base_url"])
+    admin_device_page.select_user_type("End User")
+    admin_device_page.search_and_select_imei(REAL_UNASSIGNED_IMEI_PREFIX)
+    admin_device_page.mobile_input.fill("+919788726700")
+    admin_device_page.select_combobox_option(admin_device_page.protocol_combobox, "AIS", exact=False)
+    admin_device_page.page.wait_for_timeout(500)
+    port_value = admin_device_page.port_no_input.input_value()
+    assert port_value != "", "Expected Port No to have a real value once a Protocol is selected"
 
 
 @pytest.mark.functional
@@ -109,6 +168,96 @@ def test_admin_device_007_view_devices_dialog_opens(admin_device_page, config):
     assert row.count() == 1
     admin_device_page.open_device_list_dialog(row)
     assert admin_device_page.device_list_dialog().count() > 0
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_device_013_manage_device_search_does_not_filter(admin_device_page, config):
+    """ADM-114: Regression pin -- same broken-search shape as Manage
+    User/Dealer/Unassign Device (Bug #56 family), confirmed live on
+    Manage Device's End User tab too: searching a known, currently-
+    visible owner's exact full name returns zero rows instead of that
+    owner. Confirmed live: the End User and Dealer tabs each render
+    their own search box in the DOM at once (the inactive tab's is just
+    hidden) -- .first is the active (End User) tab's box."""
+    admin_device_page.open_manage_device(config["base_url"])
+    admin_device_page.page.wait_for_timeout(1500)
+    search_box = admin_device_page.page.get_by_placeholder("Search").first
+    search_box.fill(REAL_END_USER_FULL_NAME)
+    search_box.press("Enter")
+    admin_device_page.page.wait_for_timeout(1000)
+    assert admin_device_page.row_by_owner_name(REAL_END_USER_FULL_NAME).count() == 0, (
+        f"Search for {REAL_END_USER_FULL_NAME!r} now appears to filter -- Bug #56 may be fixed here; "
+        "update this test to assert real filtering instead of the broken behavior"
+    )
+    search_box.fill("")
+    search_box.press("Enter")
+    admin_device_page.page.wait_for_timeout(1000)
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_device_014_manage_device_export_is_noop(admin_device_page, config):
+    """ADM-115: Regression pin -- same export no-op as Bug #103 (Manage
+    User's Export to Excel/CSV/PDF), confirmed live on Manage Device's
+    End User tab too: the "Export end users to CSV" button is present,
+    visible, and enabled, but clicking it produces no download within
+    15s. Confirmed live: the button label reads "Export end users to
+    ..." (not "devices") -- it's really "devices grouped by end user"."""
+    admin_device_page.open_manage_device(config["base_url"])
+    admin_device_page.page.wait_for_timeout(1500)
+    export_csv = admin_device_page.page.get_by_role("button", name=re.compile("Export end users to CSV", re.IGNORECASE))
+    assert export_csv.count() == 1 and export_csv.is_enabled(), "Expected a real, enabled export button"
+    try:
+        with admin_device_page.page.expect_download(timeout=15000):
+            export_csv.click()
+        pytest.fail("Export now produced a real download -- Bug #103 may be fixed here too; update this test")
+    except PlaywrightTimeoutError:
+        pass  # Expected: confirms the no-op persists.
+
+
+@pytest.mark.functional
+@pytest.mark.admin_panel
+def test_admin_device_015_manage_device_pagination(admin_device_page, config):
+    """ADM-116: Pagination navigates correctly on Manage Device's list."""
+    admin_device_page.open_manage_device(config["base_url"])
+    admin_device_page.page.wait_for_timeout(1500)
+    table = admin_device_page.table
+    if not table.next_page_button.is_enabled():
+        pytest.skip("Manage Device has only one page of data -- pagination not exercisable")
+    table.go_to_next_page()
+    assert table.previous_page_button.is_enabled(), "Previous Page should enable after moving to page 2"
+    table.go_to_first_page()
+    assert not table.previous_page_button.is_enabled(), "Previous Page should disable back on page 1"
+
+
+@pytest.mark.positive
+@pytest.mark.admin_panel
+def test_admin_device_016_cancel_unassignment(admin_device_page, config):
+    """ADM-134: Cancelling the unassign confirmation leaves the device
+    association unchanged. Uses a real, currently-assigned device
+    (Atlanta Cars, which already has several) but never confirms the
+    delete -- clicks "No" on the confirm popup, so nothing is mutated."""
+    admin_device_page.open_manage_device(config["base_url"])
+    admin_device_page.page.wait_for_timeout(1500)
+    owner_row = admin_device_page.row_by_owner_name(REAL_END_USER_FULL_NAME)
+    assert owner_row.count() == 1
+    device_count_before = _device_count_from_row(owner_row)
+
+    admin_device_page.open_device_list_dialog(owner_row)
+    first_row = admin_device_page.device_list_dialog().locator("table tbody tr").first
+    first_row.locator("i.pi-trash").click(force=True)
+    popup = admin_device_page.page.locator(".p-confirmpopup")
+    popup.get_by_role("button", name="No", exact=True).click(timeout=5000)
+    admin_device_page.page.wait_for_timeout(500)
+    admin_device_page.page.keyboard.press("Escape")
+    admin_device_page.page.wait_for_timeout(500)
+
+    admin_device_page.open_manage_device(config["base_url"])
+    admin_device_page.page.wait_for_timeout(1500)
+    owner_row = admin_device_page.row_by_owner_name(REAL_END_USER_FULL_NAME)
+    device_count_after = _device_count_from_row(owner_row)
+    assert device_count_after == device_count_before, "Expected device count unchanged after cancelling unassign"
 
 
 @pytest.mark.positive

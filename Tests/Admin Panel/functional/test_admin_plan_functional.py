@@ -126,3 +126,151 @@ def test_admin_plan_008_minimal_selection_reaches_confirmation_dialog(admin_plan
     assert admin_plan_page.row_by_name(name).count() == 0, (
         f"Cancelling the confirmation dialog should not have created plan {name!r}"
     )
+
+
+@pytest.mark.positive
+@pytest.mark.admin_panel
+def test_admin_plan_009_select_single_menu_module(admin_plan_page, config):
+    """ADM-059: Selecting a module from Menu List marks it selected."""
+    admin_plan_page.open_create_plan(config["base_url"])
+    assert not admin_plan_page.menu_item_checked(0)
+    admin_plan_page.check_menu_item(0)
+    assert admin_plan_page.menu_item_checked(0), "Expected the checked Menu item to stay checked"
+
+
+@pytest.mark.positive
+@pytest.mark.admin_panel
+def test_admin_plan_010_select_multiple_menu_modules(admin_plan_page, config):
+    """ADM-060: Selecting multiple Menu List modules keeps all of them
+    selected (confirmed live: no total-cost readout exists anywhere on
+    this form to additionally assert on).
+
+    Confirmed live: clicking the SAME position repeatedly (e.g. position 0
+    three times) does not reliably add up -- the list reorders after each
+    click and the checked count oscillates (1, 2, 1, 2...) as later clicks
+    land on whichever item now sits there, sometimes re-unchecking an
+    already-checked one. Clicking 3 DISTINCT positions (0, 1, 2) once each
+    does NOT hit this -- confirmed a clean, repeatable 1 -> 2 -> 3
+    progression across independent runs."""
+    admin_plan_page.open_create_plan(config["base_url"])
+    checkboxes = admin_plan_page.page.get_by_role("checkbox")
+    for pos in (0, 1, 2):
+        checkboxes.nth(pos).click()
+        admin_plan_page.page.wait_for_timeout(1000)
+
+    checked_count = sum(1 for i in range(checkboxes.count()) if checkboxes.nth(i).is_checked())
+    assert checked_count == 3, f"Expected exactly 3 checked Menu items, found {checked_count}"
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_plan_011_required_plan_name(admin_plan_page, config):
+    """ADM-062: Submit stays disabled with Plan Name left blank."""
+    admin_plan_page.open_create_plan(config["base_url"])
+    admin_plan_page.select_combobox_option(admin_plan_page.bill_type_combobox, "Postpaid")
+    admin_plan_page.page.wait_for_timeout(500)
+    admin_plan_page.selling_amount_input.click()
+    admin_plan_page.selling_amount_input.press_sequentially("99", delay=60)
+    admin_plan_page.page.wait_for_timeout(500)
+    admin_plan_page.check_payment_type_row(0)
+    admin_plan_page.check_menu_item(0)
+    admin_plan_page.page.wait_for_timeout(500)
+    assert not admin_plan_page.is_submit_enabled(), "Expected Submit disabled with Plan Name blank"
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_plan_012_required_bill_type(admin_plan_page, config):
+    """ADM-063: Submit stays disabled with Bill Type left unselected."""
+    admin_plan_page.open_create_plan(config["base_url"])
+    admin_plan_page.plan_name_input.fill(_unique_plan_name())
+    admin_plan_page.selling_amount_input.click()
+    admin_plan_page.selling_amount_input.press_sequentially("99", delay=60)
+    admin_plan_page.page.wait_for_timeout(500)
+    admin_plan_page.check_menu_item(0)
+    admin_plan_page.page.wait_for_timeout(500)
+    assert not admin_plan_page.is_submit_enabled(), "Expected Submit disabled with Bill Type unselected"
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_plan_013_invalid_selling_amount(admin_plan_page, config):
+    """ADM-064: A negative Selling Amount is rejected (client-side)."""
+    admin_plan_page.open_create_plan(config["base_url"])
+    admin_plan_page.plan_name_input.fill(_unique_plan_name())
+    admin_plan_page.select_combobox_option(admin_plan_page.bill_type_combobox, "Postpaid")
+    admin_plan_page.page.wait_for_timeout(500)
+    admin_plan_page.selling_amount_input.click()
+    admin_plan_page.selling_amount_input.press_sequentially("-50", delay=60)
+    admin_plan_page.page.wait_for_timeout(500)
+    admin_plan_page.check_menu_item(0)
+    admin_plan_page.page.wait_for_timeout(500)
+    value = admin_plan_page.selling_amount_input.input_value()
+    assert "-" not in value, f"Expected the negative sign to be rejected by the field, got {value!r}"
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_plan_014_invalid_payment_amount(admin_plan_page, config):
+    """ADM-065: Invalid (negative) Payment Type amount.
+
+    Confirmed live: the amount field auto-derives from Selling Amount
+    once its row is checked, but is directly editable after clearing it
+    first -- and unlike Tax's Percent field (which refuses non-numeric
+    input but not out-of-range numbers, see Bug #105), this field accepts
+    a negative value outright with no client-side block at all. Documents
+    the real, reproducible behavior rather than asserting a rejection
+    that doesn't happen."""
+    admin_plan_page.open_create_plan(config["base_url"])
+    admin_plan_page.select_combobox_option(admin_plan_page.bill_type_combobox, "Postpaid")
+    admin_plan_page.page.wait_for_timeout(500)
+    admin_plan_page.selling_amount_input.click()
+    admin_plan_page.selling_amount_input.press_sequentially("99", delay=60)
+    admin_plan_page.page.wait_for_timeout(500)
+    admin_plan_page.check_payment_type_row(0)
+    admin_plan_page.page.wait_for_timeout(800)
+
+    amount_input = admin_plan_page.payment_amount_input(0)
+    amount_input.click()
+    amount_input.fill("")
+    amount_input.type("-1", delay=60)
+    admin_plan_page.page.wait_for_timeout(300)
+    value = amount_input.input_value()
+    assert value == "-1", (
+        f"Expected the negative payment amount to be accepted as-is (confirmed current behavior), got {value!r} -- "
+        "if this now differs, the field's validation may have changed and this test should be revisited"
+    )
+
+
+@pytest.mark.positive
+@pytest.mark.admin_panel
+def test_admin_plan_015_multiple_payment_types(admin_plan_page, config):
+    """ADM-066: Selecting multiple Payment Type rows keeps each one
+    checked with its own auto-derived amount."""
+    admin_plan_page.open_create_plan(config["base_url"])
+    admin_plan_page.select_combobox_option(admin_plan_page.bill_type_combobox, "Postpaid")
+    admin_plan_page.page.wait_for_timeout(500)
+    admin_plan_page.selling_amount_input.click()
+    admin_plan_page.selling_amount_input.press_sequentially("100", delay=60)
+    admin_plan_page.page.wait_for_timeout(500)
+
+    for index in (0, 1, 2):
+        admin_plan_page.check_payment_type_row(index)
+    admin_plan_page.page.wait_for_timeout(800)
+
+    for index in (0, 1, 2):
+        checkbox = admin_plan_page.payment_type_table().locator("tbody tr").nth(index).locator("input[type=checkbox]")
+        assert checkbox.is_checked(), f"Expected Payment Type row {index} to remain checked"
+        amount = admin_plan_page.payment_amount_input(index).input_value()
+        assert amount and amount != "0", f"Expected row {index} to have a real derived amount, got {amount!r}"
+
+
+@pytest.mark.functional
+@pytest.mark.admin_panel
+def test_admin_plan_016_search_matches_existing_plan(admin_plan_page, config):
+    """ADM-070: Searching an existing plan's exact name returns it."""
+    admin_plan_page.open_manage_plan(config["base_url"])
+    admin_plan_page.wait_for_body_pattern(r"Showing \d+ to \d+ of \d+ Plans")
+    existing_name = admin_plan_page.rows().first.locator("td").nth(1).inner_text().strip()
+    admin_plan_page.search(existing_name)
+    assert admin_plan_page.row_by_name(existing_name).count() >= 1, f"Expected search for {existing_name!r} to return it"

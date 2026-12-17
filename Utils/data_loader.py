@@ -215,7 +215,7 @@ DEFAULT_DATASETS = {
             {"category": "Fleet Performance", "report_count": 7, "description": "Fleet Performance category"},
             {"category": "Trips & Movement", "report_count": 4, "description": "Trips & Movement category"},
             {"category": "Driver & Safety", "report_count": 4, "description": "Driver & Safety category"},
-            {"category": "BMS & Sensors", "report_count": 6, "description": "BMS & Sensors category"}
+            {"category": "Others", "report_count": 6, "description": "Others category (renamed from BMS & Sensors)"}
         ],
         "report_tabs": [
             {"tab_name": "Standard", "expected_path": "/reports/standard", "description": "Standard tab navigation"},

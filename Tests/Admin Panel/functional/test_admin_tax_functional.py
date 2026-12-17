@@ -79,7 +79,13 @@ def test_admin_tax_006_zero_percent_accepted_or_rejected_consistently(admin_tax_
         pytest.skip("0% is rejected by client-side validation (Submit stays disabled) -- consistent with a required-positive-rate rule, not a bug")
     admin_tax_page.create_tax_button.click()
     admin_tax_page.wait_for_loading_to_finish()
-    admin_tax_page.wait_for_texts([name])
+    # The create-tax API call/table refetch needs a few real seconds to
+    # settle (see create_tax()'s own docstring note) before a search for
+    # the brand-new row reliably finds it.
+    admin_tax_page.page.wait_for_timeout(3000)
+    # Table has accumulated more than one page of rows -- search rather
+    # than assume the new row is on the default (page 1) view.
+    admin_tax_page.table.search(name)
     try:
         row = admin_tax_page.row_by_name(name)
         assert row.count() == 1
@@ -203,3 +209,70 @@ def test_admin_tax_009_search_box_xss_sqli_payloads_handled_safely(admin_tax_pag
     # The real tax records must survive an injection attempt in search
     # unharmed -- total count must never fall below its pre-search value.
     assert admin_tax_page.total_count() >= count_before
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_tax_010_non_numeric_percent_rejected(admin_tax_page):
+    """ADM-046: A non-numeric percentage is rejected. Confirmed live: the
+    PrimeNG p-inputnumber field itself refuses non-numeric characters --
+    the field is left blank and Create Tax stays disabled, no separate
+    validation message needed."""
+    admin_tax_page.tax_name_input.fill(_unique_tax_name())
+    admin_tax_page.type_into(admin_tax_page.percent_input, "abc")
+    admin_tax_page.page.wait_for_timeout(300)
+    assert admin_tax_page.percent_input.input_value() == "", "Expected non-numeric input to be refused"
+    assert not admin_tax_page.is_create_button_enabled(), "Expected Create Tax to stay disabled"
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_tax_011_negative_percent_boundary(admin_tax_page):
+    """ADM-047: Negative percentage boundary.
+
+    Confirmed live 2026-09-18: no client-side validation blocks a negative
+    percentage -- Create Tax stays enabled, unlike the non-numeric case
+    (test_admin_tax_010) which the field itself refuses. Server-side
+    persistence could NOT be reliably characterized: repeated live checks
+    (including a patient 45s wait and a separate fresh-session reload)
+    showed inconsistent results for identical -21 submissions -- sometimes
+    the record appeared, sometimes it never did. Rather than assert a
+    flaky, non-deterministic outcome, this only asserts the one
+    consistently-reproducible finding: no non-negative business rule is
+    enforced client-side."""
+    admin_tax_page.tax_name_input.fill(_unique_tax_name())
+    admin_tax_page.type_into(admin_tax_page.percent_input, "-21")
+    admin_tax_page.page.wait_for_timeout(300)
+    assert admin_tax_page.is_create_button_enabled(), (
+        "Expected Create Tax to be client-side blocked for a negative percentage, but it's enabled -- "
+        "no non-negative validation is currently enforced"
+    )
+
+
+@pytest.mark.negative
+@pytest.mark.admin_panel
+def test_admin_tax_012_percent_upper_boundary(admin_tax_page):
+    """ADM-048: Percentage above 100 -- same client-side gap as ADM-047
+    (negative), see test_admin_tax_011's docstring for the full
+    investigation (server-side persistence was inconsistent/flaky and not
+    asserted here)."""
+    admin_tax_page.tax_name_input.fill(_unique_tax_name())
+    admin_tax_page.type_into(admin_tax_page.percent_input, "150")
+    admin_tax_page.page.wait_for_timeout(300)
+    assert admin_tax_page.is_create_button_enabled(), (
+        "Expected Create Tax to be client-side blocked above 100%, but it's enabled -- "
+        "no upper-bound validation is currently enforced"
+    )
+
+
+@pytest.mark.functional
+@pytest.mark.admin_panel
+def test_admin_tax_013_search_matches_existing_record(admin_tax_page):
+    """ADM-051: Searching an existing tax's exact name returns it (using a
+    genuinely pre-existing row, not one this test creates itself --
+    complements test_admin_global_ui_004's create-then-search coverage)."""
+    admin_tax_page.wait_for_table_loaded()
+    existing_name = admin_tax_page.rows().first.locator("td").nth(1).inner_text().strip()
+    admin_tax_page.table.search(existing_name)
+    assert admin_tax_page.row_by_name(existing_name).count() >= 1, f"Expected search for {existing_name!r} to return it"
+    admin_tax_page.table.clear()

@@ -30,8 +30,14 @@ class BasePage:
         self.wait_for_loading_to_finish()
 
     def wait_for_loading_to_finish(self):
+        # "div.absolute.z-\\[100000000\\]" is a generic full-page loading
+        # mask (confirmed live on Route Management after a search) -- a
+        # plain class selector since Tailwind's bracketed arbitrary-value
+        # class needs escaping; matched more loosely here by the two classes
+        # that never appear together outside this mask.
         loading_indicators = self.page.locator(
-            ".mat-mdc-progress-spinner, mat-spinner, .spinner, .loading, [aria-busy='true']"
+            ".mat-mdc-progress-spinner, mat-spinner, .spinner, .loading, [aria-busy='true'], "
+            "div.absolute.justify-center.items-center.opacity"
         )
         try:
             loading_indicators.first.wait_for(state="hidden", timeout=self.SHORT_TIMEOUT_MS)
@@ -93,6 +99,17 @@ class BasePage:
         is the legitimate Feedback-prompt trigger there (Pages/feedback_page.py),
         not a stray overlay -- hiding it there would silently break a real
         feature instead of fixing a bug.
+
+        Confirmed live 2026-12-07 on Trip Management: this same widget can
+        also render as a draggable handle (`cdkDrag`, class "cdk-drag
+        ... pointer-events-auto") nested one level inside its
+        "feedback-drag-boundary" wrapper, with the top-[40vh]/right-0
+        positioning classes on that INNER div instead of the outer one --
+        the original `div.fixed` + top-[40vh]/right-0 check matches neither
+        element in that shape. Matching on the stable
+        "feedback-drag-boundary" class name directly (and hiding the whole
+        wrapper) catches both shapes regardless of which element carries
+        the positioning classes.
         """
         if "/profile" in self.page.url:
             return
@@ -105,9 +122,9 @@ class BasePage:
                     marker.id = '__qa_hide_feedback_widget';
                     document.head.appendChild(marker);
                     const hideIt = () => {
-                        document.querySelectorAll('div.fixed').forEach(el => {
+                        document.querySelectorAll('div.fixed, div.feedback-drag-boundary').forEach(el => {
                             const cls = el.className || '';
-                            if (cls.includes('top-[40vh]') && cls.includes('right-0')) {
+                            if (cls.includes('feedback-drag-boundary') || (cls.includes('top-[40vh]') && cls.includes('right-0'))) {
                                 el.style.display = 'none';
                             }
                         });

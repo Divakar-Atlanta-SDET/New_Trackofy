@@ -16,6 +16,14 @@ def login_and_generate_fleet_summary(page, config, credentials):
     login_page.login(credentials["username"], credentials["password"])
     page.wait_for_url(re.compile(rf"{re.escape(config['base_url'])}/home/?$"), timeout=15000)
     reports_page.go_to_reports()
+    if not reports_page.is_standard_report_available("Fleet Summary"):
+        pytest.skip(
+            "Fleet Summary not available in this environment's catalog "
+            "(confirmed 2026-10-29 missing specifically on postgres.trackofy.com "
+            "while present elsewhere). Every test in this file exercises its KPI "
+            "dashboard, which has no equivalent on any other standard report, so "
+            "this can only run where Fleet Summary actually exists."
+        )
     reports_page.generate_standard_report(
         "Fleet Summary",
         start_date=REPORT_START_DATE,
@@ -170,6 +178,11 @@ def login_and_generate_fleet_summary_all_vehicles(page, config, credentials):
     login_page.login(credentials["username"], credentials["password"])
     page.wait_for_url(re.compile(rf"{re.escape(config['base_url'])}/home/?$"), timeout=15000)
     reports_page.go_to_reports()
+    if not reports_page.is_standard_report_available("Fleet Summary"):
+        pytest.skip(
+            "Fleet Summary not available in this environment's catalog; see "
+            "login_and_generate_fleet_summary above."
+        )
     reports_page.open_standard_report_form("Fleet Summary")
     reports_page.select_all_vehicles()
     reports_page.click_fetch()

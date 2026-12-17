@@ -1,0 +1,457 @@
+﻿TC ID,Module,Submodule,Test Case,Preconditions,Steps,Test Data,Expected Result,Priority,Automation Suitability,Test Type
+ADM-001,Authentication,Admin Login,Login with valid administrator credentials,Admin application is available; valid administrator credentials are available.,"1. Open Admin Panel login.
+2. Enter valid username.
+3. Enter valid password.
+4. Submit login.",Valid admin credentials,User is authenticated and redirected to the Admin Dashboard.,Critical,Automate,Functional
+ADM-002,Authentication,Admin Login,Reject invalid password,Admin application is available; valid administrator credentials are available.,"1. Open login.
+2. Enter valid username.
+3. Enter incorrect password.
+4. Submit.",Valid username + invalid password,Login is rejected and an appropriate error is displayed.,Critical,Automate,Functional
+ADM-003,Authentication,Admin Login,Reject invalid username,Admin application is available; valid administrator credentials are available.,"1. Open login.
+2. Enter invalid username.
+3. Enter password.
+4. Submit.",Invalid username,Login is rejected and an appropriate error is displayed.,Critical,Automate,Functional
+ADM-004,Authentication,Admin Login,Validate required login fields,Admin application is available; valid administrator credentials are available.,"1. Open login.
+2. Leave username and password empty.
+3. Submit.",Blank credentials,Required-field validation is shown and no login request succeeds.,High,Automate,Functional
+ADM-005,Authentication,Session,Prevent access to protected page after logout,Admin is logged in.,"1. Log out.
+2. Navigate directly to a protected Admin URL.",Protected URL,Unauthenticated access is blocked and user is redirected to login.,Critical,Automate,Security
+ADM-006,Authentication,Session,Handle session expiry,Admin is logged in and session can expire.,"1. Allow/invalidate session.
+2. Request a protected page/action.",Expired session,User is redirected/rejected appropriately without exposing protected data.,Critical,Automate,Security
+ADM-007,Global UI,Navigation,Open each primary navigation item,Admin is logged in.,"1. Click Dashboard.
+2. Click Tax.
+3. Click Plan.
+4. Click User.
+5. Click Device.
+6. Click Configuration.
+7. Click Menu.",Primary navigation,Each navigation item opens the correct module.,High,Automate,Functional
+ADM-008,Global UI,Theme,Toggle light and dark mode,Admin is logged in.,"1. Record current theme.
+2. Toggle theme.
+3. Verify page.
+4. Navigate to another module.
+5. Verify theme persists.",Light/Dark,Theme changes correctly and remains consistent across navigation.,Medium,Automate,Functional
+ADM-009,Global UI,Notifications,Open notification control,Admin is logged in.,1. Click notification icon.,Notification icon,Notification UI opens without layout or navigation errors.,Medium,Automate,Functional
+ADM-010,Global UI,Profile Menu,Open administrator profile menu,Admin is logged in.,1. Click profile icon.,Profile icon,"Menu displays My Profile, Support & Complain, Change Password and Sign Out.",High,Automate,Functional
+ADM-011,Global UI,Profile Menu,Sign out from profile menu,Admin is logged in.,"1. Open profile menu.
+2. Click Sign Out.",Sign Out,Session ends and login page is displayed.,Critical,Automate,Functional
+ADM-012,Global UI,Common Controls,Verify search controls accept matching text,A list page contains records.,"1. Enter a known record value in Search.
+2. Wait for results.",Known record,Matching records are displayed and non-matching records are excluded.,High,Automate,Functional
+ADM-013,Global UI,Common Controls,Clear search/filter state,A list page has an active search/filter.,"1. Apply a search/filter.
+2. Click Clear.",Any active filter,Search/filter state is cleared and the default dataset is restored.,High,Automate,Functional
+ADM-014,Global UI,Common Controls,Verify pagination navigation,A list contains more records than one page.,"1. Open page 2.
+2. Navigate next.
+3. Navigate previous.
+4. Navigate first/last where available.",Multi-page dataset,Correct records are loaded for each page and navigation state is correct.,High,Automate,Functional
+ADM-015,Global UI,Common Controls,Change page size,A list supports page-size selection.,"1. Select another page size.
+2. Verify displayed row count.
+3. Navigate pages.",10 and another available size,Requested number of rows is displayed and pagination recalculates correctly.,Medium,Automate,Functional
+ADM-016,Global UI,Common Controls,Export table data,A table contains records.,"1. Click each available export option.
+2. Verify file is generated.
+3. Open file and compare records.",CSV/Excel/PDF/Print as available,Export succeeds and exported data corresponds to the table dataset.,High,Automate,Export
+ADM-017,Global UI,Common Controls,Verify column visibility settings,A table has a settings control.,"1. Open column settings.
+2. Hide a column.
+3. Verify table.
+4. Re-enable the column.",Any optional column,Selected column visibility is applied correctly without corrupting table layout.,Medium,Automate,Functional
+ADM-018,Dashboard,Dashboard,Load dashboard successfully,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Dashboard loads without errors and all configured sections render.,Critical,Automate,Functional
+ADM-019,Dashboard,Dashboard,Display Total Devices KPI,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Total Devices KPI is visible with a numeric value.,High,Automate,Functional
+ADM-020,Dashboard,Dashboard,Display Assigned Devices KPI,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Assigned Devices KPI is visible with a numeric value.,High,Automate,Functional
+ADM-021,Dashboard,Dashboard,Display Unassigned Devices KPI,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Unassigned Devices KPI is visible with a numeric value.,High,Automate,Functional
+ADM-022,Dashboard,Dashboard,Display Total Dealer KPI,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Total Dealer KPI is visible with a numeric value.,High,Automate,Functional
+ADM-023,Dashboard,Dashboard,Display Total End User KPI,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Total End User KPI is visible with a numeric value.,High,Automate,Functional
+ADM-024,Dashboard,Dashboard,Display Direct End User KPI,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Direct End User KPI is visible with a numeric value.,Medium,Automate,Functional
+ADM-025,Dashboard,Dashboard,Render User Utilization section,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,"User Utilization section renders its counts, visualization and detailed-distribution action.",High,Automate,Functional
+ADM-026,Dashboard,Dashboard,Render Device Utilization section,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,"Device Utilization section renders counts, donut chart and distribution information.",High,Automate,Functional
+ADM-027,Dashboard,Dashboard,Render Device Expiry Overview,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Expiry overview renders expired/expiring counts and time-range control.,High,Automate,Functional
+ADM-028,Dashboard,Dashboard,Render Renewal Risk,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,"Renewal Risk renders dealer rows, progress indicators and expiring-device action.",High,Automate,Functional
+ADM-029,Dashboard,Dashboard,Render Network Hierarchy,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Network Hierarchy renders dealer/sub-dealer/end-user information and hierarchy controls.,High,Automate,Functional
+ADM-030,Dashboard,Dashboard,Render Action Center,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Action Center renders available critical/warning items and View actions.,High,Automate,Functional
+ADM-031,Dashboard,Dashboard,Render Live Devices section,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Live Devices renders connectivity chart and status counts.,High,Automate,Functional
+ADM-032,Dashboard,Dashboard,Render Top Performing Dealers,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Top Performing Dealers renders dealer utilization records and selector.,Medium,Automate,Functional
+ADM-033,Dashboard,Dashboard,Render Growth section,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,"Growth section renders device, dealer and end-user month comparison values.",Medium,Automate,Functional
+ADM-034,Dashboard,Dashboard,Render Quick Actions,Admin is logged in and Dashboard is accessible.,1. Open Dashboard.,-,Quick Action buttons are visible and point to the correct operations.,High,Automate,Functional
+ADM-035,Dashboard,Dashboard,Verify dashboard KPI consistency,Admin is logged in and Dashboard is accessible.,"1. Read Total Devices.
+2. Read Assigned Devices and Unassigned Devices.
+3. Compare values using applicable business relationship.",Dashboard KPI values,Displayed totals are internally consistent according to the configured business rules.,Critical,Automate,Data Validation
+ADM-036,Dashboard,Dashboard,Verify dashboard data refresh,Admin is logged in and Dashboard is accessible.,"1. Record a dashboard value.
+2. Perform a backend/data change through an authorized operation or test fixture.
+3. Refresh dashboard.",Controlled test data,Dashboard reflects refreshed data correctly.,High,Automate,Data Validation
+ADM-037,Dashboard,Quick Actions,Open Add Device from Quick Actions,Admin is logged in and Dashboard is accessible.,1. Click Add Device.,-,Add Device page/form opens.,High,Automate,Functional
+ADM-038,Dashboard,Quick Actions,Open Bulk Upload Device from Quick Actions,Admin is logged in and Dashboard is accessible.,1. Click Bulk Upload Device.,-,Bulk Upload page opens.,High,Automate,Functional
+ADM-039,Dashboard,Quick Actions,Open Create Dealer from Quick Actions,Admin is logged in and Dashboard is accessible.,1. Click Create Dealer.,-,Create Dealer workflow opens.,High,Automate,Functional
+ADM-040,Dashboard,Quick Actions,Open Create User from Quick Actions,Admin is logged in and Dashboard is accessible.,1. Click Create User.,-,Create User form opens.,High,Automate,Functional
+ADM-041,Dashboard,Quick Actions,Open Create Plan from Quick Actions,Admin is logged in and Dashboard is accessible.,1. Click Create Plan.,-,Create Plan page opens.,High,Automate,Functional
+ADM-042,Dashboard,Quick Actions,Open Search Device from Quick Actions,Admin is logged in and Dashboard is accessible.,1. Click Search Device.,-,Search Device page opens.,High,Automate,Functional
+ADM-043,Tax,Create Tax,Create tax with valid data,Admin is logged in; Tax page is accessible.,"1. Enter tax name.
+2. Enter valid percentage.
+3. Click Create Tax.",GST-AUTO; 18,Tax is created and appears in Tax List.,Critical,Automate,Functional
+ADM-044,Tax,Create Tax,Validate required Tax Name,Admin is logged in; Tax page is accessible.,"1. Leave Tax Name empty.
+2. Enter percentage.
+3. Click Create Tax.",Blank name; 18,Tax Name validation is displayed and record is not created.,High,Automate,Functional
+ADM-045,Tax,Create Tax,Validate required Percent,Admin is logged in; Tax page is accessible.,"1. Enter tax name.
+2. Leave percentage empty.
+3. Click Create Tax.",GST-AUTO; blank percent,Percent validation is displayed and record is not created.,High,Automate,Functional
+ADM-046,Tax,Create Tax,Reject invalid/non-numeric percentage,Admin is logged in; Tax page is accessible.,"1. Enter valid tax name.
+2. Enter non-numeric percentage.
+3. Submit.",GST-AUTO; abc,Invalid percentage is rejected with validation.,High,Automate,Functional
+ADM-047,Tax,Create Tax,Validate negative percentage,Admin is logged in; Tax page is accessible.,"1. Enter tax name.
+2. Enter a negative percentage.
+3. Submit.",GST-AUTO; -21,Negative percentage is rejected if business rule requires non-negative tax.,High,Automate,Validation
+ADM-048,Tax,Create Tax,Validate percentage upper boundary,Admin is logged in; Tax page is accessible.,"1. Enter tax name.
+2. Enter a percentage above the allowed maximum.
+3. Submit.",GST-AUTO; 101,Out-of-range percentage is rejected.,High,Automate,Functional
+ADM-049,Tax,Create Tax,Prevent duplicate tax profile where uniqueness is required,Admin is logged in; Tax page is accessible.,"1. Create a tax profile.
+2. Create another profile with the same unique value(s).",Same tax name,Duplicate is rejected or handled according to configured uniqueness rule.,High,Automate,Functional
+ADM-050,Tax,Tax List,Verify newly created tax appears in list,Admin is logged in; Tax page is accessible.,"1. Create a valid tax.
+2. Search for it.",Unique tax name,Created tax is displayed with correct percentage.,High,Automate,Functional
+ADM-051,Tax,Tax List,Search tax by name,Admin is logged in; Tax page is accessible.,1. Enter existing tax name in Search.,Existing tax,Matching tax records are displayed.,High,Automate,Functional
+ADM-052,Tax,Tax List,Clear tax search,Admin is logged in; Tax page is accessible.,"1. Search a tax.
+2. Click Clear.",Existing tax,Full/default tax list is restored.,Medium,Automate,Functional
+ADM-053,Tax,Tax List,Edit tax percentage,Admin is logged in; Tax page is accessible.,"1. Click Edit on a tax.
+2. Change percentage.
+3. Save.
+4. Search record.",18 -> 20,Updated percentage is persisted and displayed.,High,Automate,Functional
+ADM-054,Tax,Tax List,Delete tax profile,Admin is logged in; Tax page is accessible.,"1. Select a test tax.
+2. Click Delete.
+3. Confirm if prompted.",Disposable tax profile,Tax is removed and no longer appears in the list.,High,Automate,Functional
+ADM-055,Tax,Tax List,Cancel tax deletion,Admin is logged in; Tax page is accessible.,"1. Click Delete.
+2. Cancel confirmation.",Disposable tax profile,Tax remains unchanged.,Medium,Automate,Functional
+ADM-056,Tax,Tax List,Export tax list,Admin is logged in; Tax page is accessible.,"1. Click each supported export option.
+2. Inspect exported data.",Tax records,Export contains the expected tax records and columns.,Medium,Automate,Export
+ADM-057,Tax,Tax List,Toggle tax table columns,Admin is logged in; Tax page is accessible.,"1. Open table settings.
+2. Hide Percent.
+3. Verify table.
+4. Show Percent again.",Percent column,Column visibility changes correctly.,Low,Automate,Functional
+ADM-058,Plan,Create Plan,Load Create Plan form,Admin is logged in; Plan module is accessible.,1. Open Create Plan.,-,Plan form and Menu List load without errors.,High,Automate,Functional
+ADM-059,Plan,Create Plan,Select menu/module for plan,Admin is logged in; Plan module is accessible.,"1. Select a module from Menu List.
+2. Verify selection.",CAN,Selected module is marked and its configured cost is included according to UI behavior.,High,Automate,Functional
+ADM-060,Plan,Create Plan,Select multiple modules,Admin is logged in; Plan module is accessible.,"1. Select multiple menu entries.
+2. Verify selected state and total cost.",Dashboard; CAN; Reports,All selected modules remain selected and total cost updates correctly if applicable.,High,Automate,Functional
+ADM-061,Plan,Create Plan,Create plan with valid mandatory data,Admin is logged in; Plan module is accessible.,"1. Enter Plan Name.
+2. Select Bill Type.
+3. Select Currency.
+4. Enter Selling Amount.
+5. Select payment type and amount.
+6. Submit.",Automation Plan; valid bill type; Rupees; 1000; Monthly 1000,Plan is created successfully.,Critical,Automate,Functional
+ADM-062,Plan,Create Plan,Validate required Plan Name,Admin is logged in; Plan module is accessible.,"1. Leave Plan Name empty.
+2. Fill other required fields.
+3. Submit.",Blank Plan Name,Plan Name validation is displayed and plan is not created.,High,Automate,Functional
+ADM-063,Plan,Create Plan,Validate required Bill Type,Admin is logged in; Plan module is accessible.,"1. Leave Bill Type empty.
+2. Submit.",Blank Bill Type,Bill Type validation is displayed.,High,Automate,Functional
+ADM-064,Plan,Create Plan,Validate Selling Amount,Admin is logged in; Plan module is accessible.,"1. Enter invalid selling amount.
+2. Submit.",Negative/non-numeric amount,Invalid amount is rejected.,High,Automate,Functional
+ADM-065,Plan,Create Plan,Validate payment amount,Admin is logged in; Plan module is accessible.,"1. Select Monthly.
+2. Enter invalid amount.
+3. Submit.",Monthly=-1,Invalid payment amount is rejected.,High,Automate,Functional
+ADM-066,Plan,Create Plan,Create plan with multiple payment types,Admin is logged in; Plan module is accessible.,"1. Select Monthly, Quarterly and Yearly.
+2. Enter valid amounts.
+3. Submit.","100, 280, 1000",Plan is created with selected payment configurations.,High,Automate,Functional
+ADM-067,Plan,Create Plan,Verify deselected payment type is not saved,Admin is logged in; Plan module is accessible.,"1. Select payment type.
+2. Enter amount.
+3. Deselect it.
+4. Submit.",Monthly,Deselected payment type is not persisted.,Medium,Automate,Functional
+ADM-068,Plan,Create Plan,Validate duplicate plan name where uniqueness is required,Admin is logged in; Plan module is accessible.,"1. Create a plan.
+2. Attempt another plan with same unique name.",Existing plan name,Duplicate is rejected or handled according to business rule.,High,Automate,Functional
+ADM-069,Plan,Manage Plan,Verify created plan in Manage Plan,Admin is logged in; Plan module is accessible.,"1. Create a plan.
+2. Open Manage Plan.
+3. Search for plan.",Automation Plan,Plan appears with correct configured information.,High,Automate,Functional
+ADM-070,Plan,Manage Plan,Search plan,Admin is logged in; Plan module is accessible.,1. Search by plan name.,Automation Plan,Matching plan is displayed.,High,Automate,Functional
+ADM-071,Plan,Manage Plan,Clear plan search/filter,Admin is logged in; Plan module is accessible.,"1. Search a plan.
+2. Click Clear.",Existing plan,Default list is restored.,Medium,Automate,Functional
+ADM-072,Plan,Manage Plan,Export plan list,Admin is logged in; Plan module is accessible.,1. Export plan list.,Plan records,Export succeeds with expected records/columns.,Medium,Automate,Export
+ADM-073,Plan,Manage Plan,Toggle Manage Plan columns,Admin is logged in; Plan module is accessible.,"1. Open settings.
+2. Hide a column.
+3. Restore it.",Any optional column,Column visibility updates correctly.,Low,Automate,Functional
+ADM-074,User,Manage Dealer,Load dealer list,Admin is logged in; User module is accessible.,1. Open Manage Dealer.,-,Dealer table loads successfully.,High,Automate,Functional
+ADM-075,User,Manage Dealer,Search dealer,Admin is logged in; User module is accessible.,"1. Enter a known dealer name/username.
+2. Search.",Existing dealer,Matching dealer is displayed.,High,Automate,Functional
+ADM-076,User,Manage Dealer,Create dealer with valid personal information,Admin is logged in; User module is accessible.,"1. Open Create Dealer.
+2. Enter first name, last name, email and mobile.
+3. Select WhatsApp option.
+4. Click Next.",Unique valid dealer data,Validation passes and the next step opens.,Critical,Automate,Functional
+ADM-077,User,Create Dealer,Validate required First Name,Admin is logged in; User module is accessible.,"1. Open Create Dealer.
+2. Leave First Name blank.
+3. Fill other fields.
+4. Click Next.",Blank First Name,Required validation is displayed and user cannot proceed.,High,Automate,Functional
+ADM-078,User,Create Dealer,Validate required Email,Admin is logged in; User module is accessible.,"1. Leave Email blank.
+2. Fill other mandatory fields.
+3. Click Next.",Blank Email,Email required validation is displayed.,High,Automate,Functional
+ADM-079,User,Create Dealer,Validate email format,Admin is logged in; User module is accessible.,"1. Enter malformed email.
+2. Click Next.",abc@,Invalid email is rejected.,High,Automate,Functional
+ADM-080,User,Create Dealer,Validate required Mobile,Admin is logged in; User module is accessible.,"1. Leave Mobile blank.
+2. Click Next.",Blank mobile,Mobile required validation is displayed.,High,Automate,Functional
+ADM-081,User,Create Dealer,Validate mobile format,Admin is logged in; User module is accessible.,"1. Enter invalid mobile value.
+2. Click Next.",123abc,Invalid mobile is rejected.,High,Automate,Functional
+ADM-082,User,Create Dealer,Toggle WhatsApp Yes/No,Admin is logged in; User module is accessible.,"1. Select Yes.
+2. Verify state.
+3. Select No.
+4. Verify state.",Yes/No,Radio selection changes correctly and only the selected option remains active.,Medium,Automate,Functional
+ADM-083,User,Create Dealer,Complete dealer billing information,Admin is logged in; User module is accessible.,"1. Reach Billing Information.
+2. Fill required company/address/plan/payment fields.
+3. Submit.",Valid unique dealer + billing data,Dealer is created successfully.,Critical,Automate,Functional
+ADM-084,User,Create Dealer,Validate mandatory billing fields,Admin is logged in; User module is accessible.,"1. Reach Billing Information.
+2. Leave each mandatory field blank one at a time.
+3. Attempt submission.",Blank required fields,Relevant validation is displayed and submission is blocked.,High,Automate,Functional
+ADM-085,User,Create Dealer,Copy address to billing address,Admin is logged in; User module is accessible.,"1. Fill address fields.
+2. Click copy-address control.
+3. Verify billing fields.",Address A,Billing address fields are populated with the source address.,Medium,Automate,Functional
+ADM-086,User,Create Dealer,Create dealer with valid plan/payment configuration,Admin is logged in; User module is accessible.,"1. Select plan.
+2. Select payment type.
+3. Select tax/currency/timezone as applicable.
+4. Submit.",Valid configuration,Dealer is created with selected commercial configuration.,High,Automate,Functional
+ADM-087,User,Manage Dealer,Verify created dealer appears in list,Admin is logged in; User module is accessible.,"1. Create a dealer.
+2. Search dealer in Manage Dealer.",Unique dealer,Created dealer appears with correct account information.,High,Automate,Functional
+ADM-088,User,Manage Dealer,Verify dealer status toggle,Admin is logged in; User module is accessible.,"1. Identify test dealer.
+2. Toggle status.
+3. Refresh/list.",Test dealer,Dealer status changes and persists.,High,Automate,Functional
+ADM-089,User,Manage Dealer,Verify View Devices action,Admin is logged in; User module is accessible.,1. Click View Devices for a dealer.,Dealer with devices,Associated device view opens and shows the correct device association.,High,Automate,Functional
+ADM-090,User,Manage User,Load end-user list,Admin is logged in; User module is accessible.,1. Open Manage User.,-,User list loads successfully.,High,Automate,Functional
+ADM-091,User,Manage User,Search user by username,Admin is logged in; User module is accessible.,1. Search for known username.,Existing username,Matching user is displayed.,High,Automate,Functional
+ADM-092,User,Manage User,Create user with valid data,Admin is logged in; User module is accessible.,"1. Click Add/Create User.
+2. Fill required fields with valid unique data.
+3. Submit.",Valid user data,User is created successfully and can be found in list.,Critical,Automate,Functional
+ADM-093,User,Manage User,Validate required user fields,Admin is logged in; User module is accessible.,"1. Open create user.
+2. Leave mandatory fields blank.
+3. Submit.",Blank required fields,Required validations are displayed and user is not created.,High,Automate,Functional
+ADM-094,User,Manage User,Verify View Devices for user,Admin is logged in; User module is accessible.,1. Click View Devices for a user.,User with devices,Associated device list opens correctly.,High,Automate,Functional
+ADM-095,User,Manage User,Export user list,Admin is logged in; User module is accessible.,1. Export user table.,User dataset,Export succeeds with expected data.,Medium,Automate,Export
+ADM-096,User,Manage Dealer,Export dealer list,Admin is logged in; User module is accessible.,1. Export dealer table.,Dealer dataset,Export succeeds with expected data.,Medium,Automate,Export
+ADM-097,Device,Add Device,Load Add Device form,Admin is logged in; Device module is accessible.,1. Open Add Device.,-,Device Information form loads successfully.,High,Automate,Functional
+ADM-098,Device,Add Device,Add device with valid mandatory data,Admin is logged in; Device module is accessible.,"1. Select User Type.
+2. Enter valid IMEI.
+3. Enter Serial No.
+4. Enter Device Model.
+5. Enter Mobile.
+6. Select Protocol.
+7. Enter Port.
+8. Click Assign Device.",Valid unique device data,Device is assigned/created successfully.,Critical,Automate,Functional
+ADM-099,Device,Add Device,Validate required User Type,Admin is logged in; Device module is accessible.,"1. Leave User Type empty.
+2. Fill remaining required fields.
+3. Submit.",Blank User Type,Validation is displayed and submission is blocked.,High,Automate,Functional
+ADM-100,Device,Add Device,Validate IMEI format,Admin is logged in; Device module is accessible.,"1. Enter invalid IMEI.
+2. Submit.",123abc,IMEI validation rejects invalid input.,High,Automate,Functional
+ADM-101,Device,Add Device,Validate IMEI uniqueness,Admin is logged in; Device module is accessible.,"1. Enter an existing IMEI.
+2. Fill other fields.
+3. Submit.",Existing IMEI,Duplicate device is rejected or handled according to business rule.,Critical,Automate,Functional
+ADM-102,Device,Add Device,Validate required Protocol,Admin is logged in; Device module is accessible.,"1. Leave Protocol empty.
+2. Submit.",Blank Protocol,"Protocol required validation is shown, matching the supplied UI behavior.",High,Automate,Functional
+ADM-103,Device,Add Device,Validate required Port,Admin is logged in; Device module is accessible.,"1. Leave Port empty.
+2. Submit.",Blank port,Port validation is displayed and submission is blocked.,High,Automate,Functional
+ADM-104,Device,Add Device,Validate port numeric/range rules,Admin is logged in; Device module is accessible.,"1. Enter invalid port value.
+2. Submit.",abc or out-of-range port,Invalid port is rejected according to configured validation.,High,Automate,Functional
+ADM-105,Device,Add Device,Assign device and verify resulting association,Admin is logged in; Device module is accessible.,"1. Create/assign a device to a test user/dealer.
+2. Open related device list.",Valid device + user/dealer,Device appears under the correct owner.,Critical,Automate,Data Validation
+ADM-106,Device,Bulk Upload,Load Bulk Upload page,Admin is logged in; Device module is accessible.,1. Open Bulk Upload Device.,-,Bulk upload form and Download Format control load.,High,Automate,Functional
+ADM-107,Device,Bulk Upload,Download correct CSV template,Admin is logged in; Device module is accessible.,"1. Click Download Format.
+2. Open downloaded template.",Available template,Template downloads successfully and contains expected columns.,High,Automate,Export
+ADM-108,Device,Bulk Upload,Upload valid device CSV,Admin is logged in; Device module is accessible.,"1. Select User Type.
+2. Select Protocol.
+3. Enter Port.
+4. Upload valid CSV.",Valid CSV template,Upload is accepted and devices are processed successfully.,Critical,Automate,Functional
+ADM-109,Device,Bulk Upload,Reject malformed CSV,Admin is logged in; Device module is accessible.,"1. Select valid form values.
+2. Upload malformed CSV.",Invalid CSV,Upload is rejected with a meaningful validation/error response.,High,Automate,Functional
+ADM-110,Device,Bulk Upload,Reject CSV with missing required columns,Admin is logged in; Device module is accessible.,1. Upload CSV without required column.,Missing IMEI/required column,File is rejected and missing-column information is shown.,High,Automate,Functional
+ADM-111,Device,Bulk Upload,Reject duplicate IMEIs in upload,Admin is logged in; Device module is accessible.,1. Upload CSV containing duplicate/existing IMEIs.,Duplicate IMEIs,Duplicates are rejected or reported without corrupting existing records.,Critical,Automate,Functional
+ADM-112,Device,Bulk Upload,Reject unsupported file type,Admin is logged in; Device module is accessible.,1. Upload non-supported file.,PDF/TXT instead of CSV,Unsupported file type is rejected.,High,Automate,Functional
+ADM-113,Device,Manage Device,Load device list,Admin is logged in; Device module is accessible.,1. Open Manage Device.,-,Device table loads successfully.,High,Automate,Functional
+ADM-114,Device,Manage Device,Search device,Admin is logged in; Device module is accessible.,1. Search using known device identifier.,IMEI/mobile/vehicle as supported,Matching device is displayed.,High,Automate,Functional
+ADM-115,Device,Manage Device,Export device list,Admin is logged in; Device module is accessible.,1. Export device table.,Device dataset,Export succeeds and contains expected records.,Medium,Automate,Export
+ADM-116,Device,Manage Device,Verify pagination on device list,Admin is logged in; Device module is accessible.,1. Navigate through pages.,Large device dataset,Correct records appear on each page.,High,Automate,Functional
+ADM-117,Device,Migrate Device,Open End User To End User migration,Admin is logged in; Device module is accessible.,"1. Open Migrate Device.
+2. Select End User To End User.",-,Correct migration form is displayed.,High,Automate,Functional
+ADM-118,Device,Migrate Device,Migrate device between end users with valid data,Admin is logged in; Device module is accessible.,"1. Select source End User.
+2. Select target End User.
+3. Enter remark.
+4. Select device(s) if applicable.
+5. Click Migrate Devices.",Source user != target user; valid remark,Device association moves to target user and source association is updated.,Critical,Automate,Functional
+ADM-119,Device,Migrate Device,Validate source end user,Admin is logged in; Device module is accessible.,"1. Leave source End User empty.
+2. Submit.",Blank source,Validation is displayed.,High,Automate,Functional
+ADM-120,Device,Migrate Device,Validate target end user,Admin is logged in; Device module is accessible.,"1. Leave target End User empty.
+2. Submit.",Blank target,Validation is displayed.,High,Automate,Functional
+ADM-121,Device,Migrate Device,Reject migration to same end user,Admin is logged in; Device module is accessible.,"1. Select same source and target user.
+2. Submit.",Same user,Migration is rejected because source and target are identical.,High,Automate,Functional
+ADM-122,Device,Migrate Device,Validate migration remark,Admin is logged in; Device module is accessible.,"1. Leave remark empty.
+2. Submit.",Blank remark,Required remark validation is displayed.,Medium,Automate,Functional
+ADM-123,Device,Migrate Device,Open Dealer To Dealer tab,Admin is logged in; Device module is accessible.,"1. Open migration page.
+2. Select Dealer To Dealer.",-,Dealer migration form opens.,Medium,Automate,Functional
+ADM-124,Device,Migrate Device,Open rollback from End User tab,Admin is logged in; Device module is accessible.,1. Select rollback from End User.,-,Rollback form opens correctly.,Medium,Automate,Functional
+ADM-125,Device,Migrate Device,Open rollback from Dealer tab,Admin is logged in; Device module is accessible.,1. Select rollback from Dealer.,-,Rollback form opens correctly.,Medium,Automate,Functional
+ADM-126,Device,Distribution,Load Device Distribution,Admin is logged in; Device module is accessible.,1. Open Device Distribution.,-,Distribution page loads with KPI cards.,High,Automate,Functional
+ADM-127,Device,Distribution,Verify distribution KPI cards,Admin is logged in; Device module is accessible.,1. Read Total/Assigned/Unassigned/Dealer/User counts.,Existing data,All configured KPI values are displayed.,High,Automate,Functional
+ADM-128,Device,Distribution,Switch All/Dealers/Users filter,Admin is logged in; Device module is accessible.,"1. Select All.
+2. Select Dealers.
+3. Select Users.",Filter options,Correct input/filter state changes and corresponding data is shown.,High,Automate,Functional
+ADM-129,Device,Distribution,Search distribution by user,Admin is logged in; Device module is accessible.,"1. Select Users.
+2. Enter first four digits of user.
+3. Execute search if applicable.",Existing user identifier,Matching distribution data is displayed.,High,Automate,Functional
+ADM-130,Device,Distribution,View unassigned devices,Admin is logged in; Device module is accessible.,1. Open unassigned-device section/list.,Unassigned device dataset,Unassigned devices are listed correctly.,High,Automate,Functional
+ADM-131,Device,Distribution,Search unassigned device,Admin is logged in; Device module is accessible.,1. Search by IMEI/company.,Known unassigned device,Matching device is displayed.,High,Automate,Functional
+ADM-132,Device,Distribution,Export unassigned devices,Admin is logged in; Device module is accessible.,1. Export unassigned device list.,Unassigned dataset,Export succeeds with expected rows.,Medium,Automate,Export
+ADM-133,Device,Unassign Device,Unassign a device from owner,Admin is logged in; Device module is accessible.,"1. Select a device assigned to a test owner.
+2. Perform Unassign.
+3. Confirm if prompted.
+4. Search device.",Test assigned device,Device becomes unassigned and is no longer associated with previous owner.,Critical,Automate,Functional
+ADM-134,Device,Unassign Device,Cancel unassignment,Admin is logged in; Device module is accessible.,"1. Start unassignment.
+2. Cancel confirmation.",Test assigned device,Device association remains unchanged.,High,Automate,Functional
+ADM-135,Device,Device Expiry,Load expiry page,Admin is logged in; Device module is accessible.,1. Open Device Expiry.,-,Expiring and Expired device tables are displayed.,High,Automate,Functional
+ADM-136,Device,Device Expiry,Verify expiring devices are separated from expired devices,Admin is logged in; Device module is accessible.,1. Compare records in both tables.,Expiry test dataset,Devices are categorized according to expiry status/date.,Critical,Automate,Data Validation
+ADM-137,Device,Device Expiry,Search expiring device,Admin is logged in; Device module is accessible.,1. Search for known expiring device.,Known expiring device,Correct device is returned.,Medium,Automate,Functional
+ADM-138,Device,Device Expiry,Search expired device,Admin is logged in; Device module is accessible.,1. Search for known expired device.,Known expired device,Correct device is returned.,Medium,Automate,Functional
+ADM-139,Device,Search Device,Search device by IMEI,Admin is logged in; Device module is accessible.,"1. Enter IMEI.
+2. Search.",Known IMEI,Correct device record is returned.,Critical,Automate,Functional
+ADM-140,Device,Search Device,Search device by mobile,Admin is logged in; Device module is accessible.,"1. Enter mobile.
+2. Search.",Known mobile,Correct device record is returned.,High,Automate,Functional
+ADM-141,Device,Search Device,Search device by vehicle number,Admin is logged in; Device module is accessible.,"1. Enter vehicle number.
+2. Search.",Known vehicle number,Correct device record is returned.,High,Automate,Functional
+ADM-142,Device,Search Device,Search with non-existing identifier,Admin is logged in; Device module is accessible.,"1. Enter unknown identifier.
+2. Search.",Unknown IMEI,No-record state is displayed without error.,Medium,Automate,Functional
+ADM-143,Device,Search Device,Clear device search,Admin is logged in; Device module is accessible.,"1. Search a device.
+2. Click Clear.",Known identifier,Search field/results reset to default state.,Medium,Automate,Functional
+ADM-144,Configuration,Manage Brand,Load Brand list,Admin is logged in; Configuration module is accessible.,1. Open Manage Brand.,-,Brand list loads successfully.,High,Automate,Functional
+ADM-145,Configuration,Manage Brand,Create Brand with valid data,Admin is logged in; Configuration module is accessible.,"1. Click Add Brand.
+2. Enter valid unique Brand data.
+3. Submit.",Unique Brand,Brand is created and appears in list.,High,Automate,Functional
+ADM-146,Configuration,Manage Brand,Validate required Brand field,Admin is logged in; Configuration module is accessible.,"1. Open create Brand.
+2. Leave required field empty.
+3. Submit.",Blank value,Required validation is displayed and record is not created.,High,Automate,Functional
+ADM-147,Configuration,Manage Brand,Search Brand,Admin is logged in; Configuration module is accessible.,1. Search an existing Brand.,Existing Brand,Matching Brand is displayed.,Medium,Automate,Functional
+ADM-148,Configuration,Manage Brand,Export Brand list,Admin is logged in; Configuration module is accessible.,1. Export Brand table.,Brand records,Export succeeds with expected data.,Low,Automate,Export
+ADM-149,Configuration,Manage Model,Load Model list,Admin is logged in; Configuration module is accessible.,1. Open Manage Model.,-,Model list loads successfully.,High,Automate,Functional
+ADM-150,Configuration,Manage Model,Create Model with valid data,Admin is logged in; Configuration module is accessible.,"1. Click Add Model.
+2. Enter valid unique Model data.
+3. Submit.",Unique Model,Model is created and appears in list.,High,Automate,Functional
+ADM-151,Configuration,Manage Model,Validate required Model field,Admin is logged in; Configuration module is accessible.,"1. Open create Model.
+2. Leave required field empty.
+3. Submit.",Blank value,Required validation is displayed and record is not created.,High,Automate,Functional
+ADM-152,Configuration,Manage Model,Search Model,Admin is logged in; Configuration module is accessible.,1. Search an existing Model.,Existing Model,Matching Model is displayed.,Medium,Automate,Functional
+ADM-153,Configuration,Manage Model,Export Model list,Admin is logged in; Configuration module is accessible.,1. Export Model table.,Model records,Export succeeds with expected data.,Low,Automate,Export
+ADM-154,Configuration,Documentation - Category,Load category list,Admin is logged in; Configuration module is accessible.,"1. Open Documentation.
+2. Select Category.",-,Category list loads with columns and actions.,High,Automate,Functional
+ADM-155,Configuration,Documentation - Category,Create category with valid data,Admin is logged in; Configuration module is accessible.,"1. Click Category.
+2. Click Create/Add Category.
+3. Enter name, slug, sort order, status and optional data.
+4. Submit.",Unique category; slug; order=1; Active,Category is created and appears in list.,Critical,Automate,Functional
+ADM-156,Configuration,Documentation - Category,Validate required Category Name,Admin is logged in; Configuration module is accessible.,"1. Open Create Category.
+2. Leave Category Name empty.
+3. Submit.",Blank name,Category name validation is displayed.,High,Automate,Functional
+ADM-157,Configuration,Documentation - Category,Validate required Slug,Admin is logged in; Configuration module is accessible.,"1. Leave Slug empty.
+2. Submit.",Blank slug,Slug validation is displayed.,High,Automate,Functional
+ADM-158,Configuration,Documentation - Category,Validate Sort Order,Admin is logged in; Configuration module is accessible.,"1. Enter invalid sort order.
+2. Submit.",Non-numeric/invalid order,Invalid sort order is rejected.,Medium,Automate,Functional
+ADM-159,Configuration,Documentation - Category,Create inactive category,Admin is logged in; Configuration module is accessible.,"1. Select inactive status.
+2. Complete required fields.
+3. Submit.",Status=Inactive,Category is created with inactive status.,Medium,Automate,Functional
+ADM-160,Configuration,Documentation - Category,Search category,Admin is logged in; Configuration module is accessible.,1. Search category by name.,Existing category,Matching category is displayed.,Medium,Automate,Functional
+ADM-161,Configuration,Documentation - Category,Edit category,Admin is logged in; Configuration module is accessible.,"1. Click Edit.
+2. Change category data.
+3. Save.
+4. Search.",Updated description/order,Updated category data persists.,High,Automate,Functional
+ADM-162,Configuration,Documentation - Category,Delete category,Admin is logged in; Configuration module is accessible.,"1. Delete test category.
+2. Confirm.",Disposable category,Category is deleted or dependency validation is shown.,High,Automate,Functional
+ADM-163,Configuration,Documentation - Category,Add subcategory,Admin is logged in; Configuration module is accessible.,"1. Use add-child action on a category.
+2. Create valid child.",Parent + child category,Child category is created under the selected parent.,High,Automate,Functional
+ADM-164,Configuration,Documentation - Category,View category hierarchy,Admin is logged in; Configuration module is accessible.,1. Click hierarchy action.,Category with children,Correct parent/child hierarchy is displayed.,High,Automate,Functional
+ADM-165,Configuration,Documentation - Category,Export category list,Admin is logged in; Configuration module is accessible.,1. Export category table.,Category dataset,Export succeeds.,Low,Automate,Export
+ADM-166,Configuration,Documentation - Menu,Load menu list,Admin is logged in; Configuration module is accessible.,1. Open Menu List.,-,Menu list loads successfully.,High,Automate,Functional
+ADM-167,Configuration,Documentation - Menu,Create menu with valid data,Admin is logged in; Configuration module is accessible.,"1. Click Create Menu.
+2. Enter menu name, category, alias, icon, URL, cost and order.
+3. Submit.",Unique menu; valid URL; cost=1; valid order,Menu is created and appears in Menu List.,Critical,Automate,Functional
+ADM-168,Configuration,Documentation - Menu,Validate required Menu Name,Admin is logged in; Configuration module is accessible.,"1. Leave Menu Name blank.
+2. Submit.",Blank name,Required validation is displayed.,High,Automate,Functional
+ADM-169,Configuration,Documentation - Menu,Validate required Alias,Admin is logged in; Configuration module is accessible.,"1. Leave Alias blank.
+2. Submit.",Blank alias,Required validation is displayed.,High,Automate,Functional
+ADM-170,Configuration,Documentation - Menu,Validate URL,Admin is logged in; Configuration module is accessible.,"1. Enter malformed URL/path according to field rules.
+2. Submit.",Invalid URL,Invalid URL is rejected according to validation rules.,Medium,Automate,Functional
+ADM-171,Configuration,Documentation - Menu,Validate Cost,Admin is logged in; Configuration module is accessible.,"1. Enter invalid cost.
+2. Submit.",Negative/non-numeric cost,Invalid cost is rejected.,Medium,Automate,Functional
+ADM-172,Configuration,Documentation - Menu,Validate Order,Admin is logged in; Configuration module is accessible.,"1. Enter invalid order.
+2. Submit.",Invalid order,Invalid order is rejected.,Medium,Automate,Functional
+ADM-173,Configuration,Documentation - Menu,Search menu,Admin is logged in; Configuration module is accessible.,1. Search by menu name.,Existing menu,Matching menu is displayed.,Medium,Automate,Functional
+ADM-174,Configuration,Documentation - Menu,Delete menu,Admin is logged in; Configuration module is accessible.,"1. Delete disposable menu.
+2. Confirm.",Disposable menu,Menu is removed.,High,Automate,Functional
+ADM-175,Configuration,Documentation - Menu,Export menu list,Admin is logged in; Configuration module is accessible.,1. Export menu table.,Menu dataset,Export succeeds with expected data.,Low,Automate,Export
+ADM-176,Profile,My Profile,Open My Profile,Admin is logged in; profile menu is accessible.,"1. Open profile menu.
+2. Click My Profile.",-,Profile overview loads successfully.,High,Automate,Functional
+ADM-177,Profile,My Profile,Display profile overview KPIs,Admin is logged in; profile menu is accessible.,"1. Open My Profile.
+2. Inspect overview.",-,"Total devices, assigned/unassigned devices, dealers, end users and plan information are displayed.",High,Automate,Functional
+ADM-178,Profile,My Profile,Display contact information,Admin is logged in; profile menu is accessible.,"1. Open My Profile.
+2. Inspect Contact Information.",-,"Mobile, email and current address are displayed.",Medium,Automate,Functional
+ADM-179,Profile,My Profile,Display billing information,Admin is logged in; profile menu is accessible.,"1. Open My Profile.
+2. Inspect Billing & Information.",-,"GST, PAN and billing address are displayed.",Medium,Automate,Functional
+ADM-180,Profile,My Profile,Update profile photo,Admin is logged in; profile menu is accessible.,"1. Click profile photo/camera control.
+2. Upload supported image.
+3. Save if required.
+4. Refresh profile.",Valid image,New profile photo is persisted and displayed.,Medium,Automate,Functional
+ADM-181,Profile,My Profile,Reject unsupported profile image,Admin is logged in; profile menu is accessible.,1. Upload unsupported file type.,TXT/PDF,Unsupported image is rejected.,Low,Automate,Functional
+ADM-182,Profile,Update Profile,Update profile with valid data,Admin is logged in; profile menu is accessible.,"1. Open Update Profile.
+2. Enter valid name, PAN, GST and address/billing values.
+3. Submit.",Valid profile data,Profile updates successfully and new values are displayed.,Critical,Automate,Functional
+ADM-183,Profile,Update Profile,Validate required Name,Admin is logged in; profile menu is accessible.,"1. Clear Name.
+2. Submit.",Blank Name,Required validation is displayed.,High,Automate,Functional
+ADM-184,Profile,Update Profile,Validate required PAN,Admin is logged in; profile menu is accessible.,"1. Clear PAN.
+2. Submit.",Blank PAN,Required validation is displayed.,High,Automate,Functional
+ADM-185,Profile,Update Profile,Validate required GST,Admin is logged in; profile menu is accessible.,"1. Clear GST.
+2. Submit.",Blank GST,Required validation is displayed.,High,Automate,Functional
+ADM-186,Profile,Update Profile,Validate required address fields,Admin is logged in; profile menu is accessible.,"1. Clear each required address field.
+2. Submit.",Blank required address,Relevant validations are displayed.,High,Automate,Functional
+ADM-187,Profile,Update Profile,Copy current address to billing address,Admin is logged in; profile menu is accessible.,"1. Fill/change current address.
+2. Use copy control.
+3. Inspect billing address.",Address A,Billing address fields mirror current address.,Medium,Automate,Functional
+ADM-188,Profile,Update Profile,Update mobile from profile,Admin is logged in; profile menu is accessible.,"1. Edit mobile.
+2. Enter valid value.
+3. Save.
+4. Refresh.",Valid mobile,New mobile is persisted and displayed.,High,Automate,Functional
+ADM-189,Profile,Update Profile,Update email from profile,Admin is logged in; profile menu is accessible.,"1. Edit email.
+2. Enter valid unique email.
+3. Save.
+4. Refresh.",Valid unique email,New email is persisted and displayed.,High,Automate,Functional
+ADM-190,Profile,Social Channels,Verify social channel links,Admin is logged in; profile menu is accessible.,"1. Open profile.
+2. Inspect Instagram, Facebook, LinkedIn and Twitter links.",Configured links,Configured links are visible and point to their intended destinations.,Low,Automate,Functional
+ADM-191,Profile,Change Password,Change password with valid current/new password,Admin is logged in; profile menu is accessible.,"1. Open Change Password.
+2. Enter valid current password and compliant new password.
+3. Confirm.
+4. Log in with new password.",Valid password pair,Password changes successfully and new credentials work.,Critical,Automate,Security
+ADM-192,Profile,Change Password,Reject incorrect current password,Admin is logged in; profile menu is accessible.,"1. Enter wrong current password.
+2. Enter valid new password.
+3. Submit.",Wrong current password,Password change is rejected.,Critical,Automate,Security
+ADM-193,Profile,Change Password,Validate password confirmation mismatch,Admin is logged in; profile menu is accessible.,"1. Enter new password.
+2. Enter different confirmation.
+3. Submit.",Mismatch,Mismatch validation is displayed and password is not changed.,High,Automate,Security
+ADM-194,Profile,Support,Open Support & Complain,Admin is logged in; profile menu is accessible.,"1. Open profile menu.
+2. Click Support & Complain.",-,Support/complaint interface opens correctly.,Low,Automate,Functional
+ADM-195,Cross Module,Navigation,Verify created tax can be selected where tax is required,A valid tax exists; Create Dealer or Plan supports tax selection.,"1. Create tax.
+2. Open dependent form.
+3. Open Tax dropdown.
+4. Search/select created tax.",Automation Tax,Created tax is available and selectable.,High,Automate,Integration
+ADM-196,Cross Module,Navigation,Verify created plan is available for dealer/user configuration,A valid plan exists.,"1. Create plan.
+2. Open Create Dealer/User.
+3. Open Plan selector.",Automation Plan,Created plan is available for selection.,High,Automate,Integration
+ADM-197,Cross Module,Device Ownership,Verify assigned device affects owner device count,A test device and test owner exist.,"1. Record owner device count.
+2. Assign device.
+3. Refresh owner list/dashboard.",Test device,Owner device count reflects the assignment.,Critical,Automate,Data Validation
+ADM-198,Cross Module,Device Ownership,Verify unassignment updates owner and unassigned inventory,A test device is assigned.,"1. Record owner/unassigned counts.
+2. Unassign device.
+3. Refresh related views.",Test device,Owner association is removed and unassigned inventory reflects the change.,Critical,Automate,Data Validation
+ADM-199,Cross Module,Dashboard,Verify dashboard reflects device lifecycle changes,A controlled test device exists.,"1. Perform assignment/unassignment/expiry fixture change.
+2. Refresh dashboard.
+3. Compare relevant KPI/section.",Controlled lifecycle data,Dashboard reflects the latest data according to refresh behavior.,High,Automate,Data Validation
+ADM-200,Security,Authorization,Prevent access to Admin routes without authentication,Admin URL is known.,"1. Clear session.
+2. Directly request protected Admin routes.",Protected routes,Protected pages/actions cannot be accessed without authentication.,Critical,Automate,Security
+ADM-201,Security,Authorization,Prevent unauthorized destructive action,A non-authorized test account/permission context exists if supported.,1. Attempt delete/unassign/migrate using insufficient privileges.,Insufficient permission,Action is denied and data remains unchanged.,Critical,Automate,Security
+ADM-202,Security,Input Validation,Handle script injection in text fields,Admin is logged in.,"1. Enter a harmless script payload into text inputs.
+2. Save if validation allows.
+3. Reopen/list the record.",<script>alert(1)</script>,Payload is safely encoded/rejected and is never executed.,Critical,Automate,Security
+ADM-203,Security,Input Validation,Handle SQL-like special characters safely,Admin is logged in.,"1. Enter SQL-like special characters into searchable/form fields.
+2. Submit/search.",' OR '1'='1,Input is treated as data; no unintended records/actions occur.,Critical,Automate,Security
+ADM-204,Performance,Large Tables,Search large dataset within acceptable response time,Large dataset exists in a table.,"1. Open large table.
+2. Search a known value.
+3. Measure UI/API response time.",Large user/device dataset,Search completes within the application's agreed performance threshold.,High,Automate,Performance
+ADM-205,Performance,Pagination,Navigate large dataset pages within acceptable response time,Large dataset exists.,"1. Open first page.
+2. Navigate to later pages repeatedly.
+3. Measure response time.",26k+ users or 397k+ devices,Pagination remains responsive and does not duplicate/miss rows.,High,Automate,Performance
+ADM-206,Performance,Export,Export large dataset successfully,Large dataset exists and export is enabled.,"1. Export a large table.
+2. Wait for completion.
+3. Validate file.",Large user/device dataset,"Export completes without browser failure, truncation or incorrect record count.",High,Automate,Performance
+ADM-207,UI/UX,Responsive,Verify major forms at supported viewport sizes,Admin is logged in; supported viewport matrix is defined.,"1. Open key forms at supported desktop/tablet/mobile sizes.
+2. Inspect fields/buttons.",Supported viewport sizes,No critical clipping/overlap occurs and primary actions remain usable.,Medium,Manual/Automate,UI
+ADM-208,UI/UX,Theme,Verify dark mode readability across major pages,Dark mode is available.,"1. Enable dark mode.
+2. Open Dashboard, Tax, Plan, User, Device and Configuration pages.",Dark mode,"Text, inputs, tables, status badges and controls remain readable and visually usable.",Medium,Manual/Automate,UI

@@ -23,6 +23,9 @@ def test_rep_sch_003_fill_valid_schedule_form(page, config, credentials, schedul
     """REP-SCH-003: Fill schedule form with valid data and verify submit becomes enabled."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.open_new_schedule_report_modal()
+    available = reports_page.available_schedule_report_names(schedule_data["report_scope"])
+    if schedule_data["report_name"] not in available:
+        pytest.skip(f"{schedule_data['report_name']} not available in this environment's schedule form")
     reports_page.fill_schedule_report_form(
         report_scope=schedule_data["report_scope"],
         report_name=schedule_data["report_name"],

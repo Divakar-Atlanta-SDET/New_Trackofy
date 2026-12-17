@@ -94,15 +94,13 @@ def test_admin_security_005_admin_session_cookie_not_usable_after_logout(admin_d
     page = admin_dashboard_page.page
     storage_state = page.context.storage_state()
 
-    profile_icon = page.locator(".pi.pi-user.cursor-pointer")
-    if profile_icon.count() == 0:
+    profile_menu = admin_dashboard_page.profile_menu
+    if profile_menu.trigger.count() == 0:
         pytest.skip("No discoverable Sign Out control in the admin panel UI to exercise real sign-out")
-    profile_icon.first.click()
-    page.wait_for_timeout(500)
-    logout_link = page.get_by_text("Sign Out", exact=False)
-    if logout_link.count() == 0:
+    profile_menu.open()
+    if profile_menu.sign_out_item.count() == 0:
         pytest.skip("No discoverable Sign Out control in the admin panel UI to exercise real sign-out")
-    logout_link.first.click()
+    profile_menu.sign_out_item.first.click()
     page.wait_for_timeout(2000)
 
     browser = page.context.browser

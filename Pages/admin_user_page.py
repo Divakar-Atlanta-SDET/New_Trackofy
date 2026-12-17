@@ -4,6 +4,7 @@ from playwright.sync_api import Locator, Page
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from Pages.base_page import BasePage
+from components.admin_table_controls import AdminTableControls
 
 
 class AdminUserPage(BasePage):
@@ -18,8 +19,9 @@ class AdminUserPage(BasePage):
     a dealer created through this page is permanent, and the only
     available "undo" is disabling it via status_toggle()."""
 
-    def __init__(self, page: Page):
+    def __init__(self, page: Page, entity: str = "users"):
         super().__init__(page)
+        self.table = AdminTableControls(page, entity=entity)
         # Confirmed live: this control's real accessible role is "textbox",
         # not "searchbox" (get_by_role("searchbox") matches 0) -- its only
         # identifying attribute is a placeholder (with a leading double
@@ -44,7 +46,7 @@ class AdminUserPage(BasePage):
         self.page.wait_for_timeout(1000)
 
     def rows(self) -> Locator:
-        return self.page.locator("table tbody tr")
+        return self.table.rows
 
     def row_by_name(self, name: str) -> Locator:
         return self.rows().filter(has_text=name).first
@@ -67,6 +69,20 @@ class AdminUserPage(BasePage):
 
     def view_subusers_icon(self, row: Locator) -> Locator:
         return row.locator('i[ptooltip="View Subusers"]')
+
+    def view_devices_link(self, row: Locator) -> Locator:
+        # Confirmed live: the row's "View Devices" column renders as a
+        # plain "Device" text/link, not "View Devices" verbatim.
+        return row.get_by_text("Device", exact=True)
+
+    def close_device_list_dialog(self):
+        # Confirmed live: neither Escape nor a click outside the dialog
+        # closes it (both leave it open, which then breaks pagination
+        # locators elsewhere on the page by making them ambiguous) -- a
+        # real "Close" button (aria-label="Close") is the only way.
+        dialog = self.page.locator(".cdk-overlay-container, .p-dialog").filter(has_text="Device")
+        dialog.get_by_role("button", name="Close").click()
+        self.page.wait_for_timeout(500)
 
     def status_toggle(self, row: Locator) -> Locator:
         return row.get_by_role("switch")
@@ -134,6 +150,16 @@ class AdminUserPage(BasePage):
 
     # Kept for backward compatibility with the earlier method name.
     edit_next_button = wizard_next_button
+
+    # Confirmed live: the Billing step's "Plan & Payment" section p-select
+    # dropdowns have real, stable ids (unlike Timezone's auto-generated
+    # one) -- #plan and #tax reach them directly regardless of step shape
+    # (Dealer folds this section into the same Billing step as User).
+    def plan_combobox(self) -> Locator:
+        return self.wizard_dialog().locator("#plan")
+
+    def tax_combobox(self) -> Locator:
+        return self.wizard_dialog().locator("#tax")
 
     def edit_save_button(self) -> Locator:
         return self.wizard_dialog().get_by_role("button", name=re.compile("Save|Submit|Update"))

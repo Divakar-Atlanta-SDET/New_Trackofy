@@ -82,7 +82,7 @@ def test_rep_com_003_open_standard_reports(page, config, credentials):
     reports_page = login_and_open_reports(page, config, credentials)
     assert reports_page.standard_catalog_visible(), "Standard catalog not visible"
     reports_page.wait_for_standard_categories()
-    assert reports_page.contains_any_text(["Fleet Performance", "Trips & Movement", "Driver & Safety", "BMS & Sensors"])
+    assert reports_page.contains_any_text(["Fleet Performance", "Trips & Movement", "Driver & Safety", "Others"])
 
 
 @pytest.mark.functional
@@ -99,8 +99,9 @@ def test_rep_com_004_open_report_type_selector(page, config, credentials):
 def test_rep_com_005_select_standard_report(page, config, credentials):
     """REP-COM-005: Select a standard report - configuration controls are displayed."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
-    assert reports_page.contains_texts(["Fleet Summary", "Configure report filters", "Generate report"])
+    report_name = reports_page.default_standard_report_name()
+    reports_page.open_standard_report_form(report_name)
+    assert reports_page.contains_texts([report_name, "Configure report filters", "Generate report"])
 
 
 @pytest.mark.functional
@@ -108,6 +109,14 @@ def test_rep_com_005_select_standard_report(page, config, credentials):
 def test_rep_com_010_reset_filters(page, config, credentials):
     """REP-COM-010: Modify filters and reset - all resettable filters return to defaults."""
     reports_page = login_and_open_reports(page, config, credentials)
+    if not reports_page.is_standard_report_available("Fleet Summary"):
+        pytest.skip(
+            "Fleet Summary not available in this environment's catalog (confirmed "
+            "2026-10-29 missing specifically on postgres.trackofy.com while present "
+            "elsewhere). This test relies on its unique no-date-filter behavior "
+            "(Generate enables right after selecting a vehicle alone), which no "
+            "other standard report shares."
+        )
     reports_page.open_standard_report_form("Fleet Summary")
     reports_page.select_vehicle(REPORT_TEST_VEHICLE_NAME)
     assert reports_page.is_submit_enabled(), "Generate button should be enabled after selecting vehicle"
@@ -120,7 +129,7 @@ def test_rep_com_010_reset_filters(page, config, credentials):
 def test_rep_com_015_open_vehicle_selector(page, config, credentials):
     """REP-COM-015: Open vehicle selector - available vehicles are displayed."""
     reports_page = login_and_open_reports(page, config, credentials)
-    reports_page.open_standard_report_form("Fleet Summary")
+    reports_page.open_standard_report_form(reports_page.default_standard_report_name())
     vehicle_options = reports_page._option_names_for_combobox("Select Vehicles")
     assert len(vehicle_options) > 0, "No vehicles displayed in vehicle selector"
 
@@ -131,7 +140,7 @@ def test_rep_com_018_export_options_visible(page, config, credentials):
     """REP-COM-018: Open export options for generated report - supported formats displayed."""
     reports_page = login_and_open_reports(page, config, credentials)
     reports_page.generate_standard_report(
-        "Fleet Summary",
+        reports_page.default_standard_report_name(),
         start_date=REPORT_START_DATE,
         end_date=REPORT_END_DATE,
         vehicle_name=REPORT_TEST_VEHICLE_NAME,

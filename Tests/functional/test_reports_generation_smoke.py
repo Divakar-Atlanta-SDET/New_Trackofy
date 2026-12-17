@@ -33,6 +33,8 @@ def test_standard_reports_generate_results(authenticated_page, report, network_m
     reports_page = ReportsPage(authenticated_page)
     reports_page.open_standard_reports()
     report_name = report["name"]
+    if not reports_page.is_standard_report_available(report_name):
+        pytest.skip(f"{report_name} not available in this environment's catalog.")
     network_monitor.clear()
     network_monitor.start()
     try:

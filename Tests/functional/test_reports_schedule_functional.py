@@ -3,6 +3,7 @@ import imaplib
 import re
 import time
 from datetime import datetime, timedelta
+import random
 
 import pytest
 from playwright.sync_api import expect
@@ -148,7 +149,7 @@ def test_rep_sch_029_verify_schedule_entry_details(page, config, credentials):
 def test_rep_sch_030b_scheduled_report_actually_delivered_to_email(page, config, credentials):
     """Reverification of AS-219 ('Scheduled reports are not received on the
     configured email address') with real evidence: creates a genuine
-    schedule (Daily, ~2 minutes from now, Schedule Till = today) against the
+    schedule (Daily, ~5 minutes from now, Schedule Till = today) against the
     real inbox in TEST_RECIPIENT_EMAIL, then polls that inbox via IMAP for
     up to 7 minutes for the resulting email -- not a placeholder
     "test@example.com" that nobody can ever check, and not a "could not
@@ -157,8 +158,7 @@ def test_rep_sch_030b_scheduled_report_actually_delivered_to_email(page, config,
     Cleans up by deleting the schedule it created regardless of outcome.
     """
     reports_page = login_and_open_reports(page, config, credentials)
-
-    fire_at = datetime.now() + timedelta(minutes=2)
+    fire_at = datetime.now() + timedelta(minutes=5)
     schedule_time = fire_at.strftime("%H:%M")
     created_at = datetime.now()
 
@@ -169,25 +169,26 @@ def test_rep_sch_030b_scheduled_report_actually_delivered_to_email(page, config,
     reports_page.open_new_schedule_report_modal()
     reports_page.fill_schedule_report_form(
         report_scope="Standard Report",
-        report_name="Fleet Summary",
+        report_name="Distance Chart",
         frequency="Daily",
         schedule_time=schedule_time,
         email_1=TEST_RECIPIENT_EMAIL,
-        schedule_till_day_name=str(datetime.now().day),
+        # schedule_till_day_name=str(datetime.now().day), For today
+        schedule_till_day_name=str((datetime.now() + timedelta(days=1)).day), #For tomorrow
     )
     assert reports_page.schedule_submit_enabled(), "Schedule submit should be enabled with a fully valid form"
     reports_page.save_schedule_report(previous_count=before_count)
 
     try:
         message, folder = _wait_for_scheduled_report_email(
-            subject_contains="Fleet Summary",
+            subject_contains="Distance Chart",
             after=created_at,
-            timeout_seconds=360,
+            timeout_seconds=420, # 7 minutes
             poll_seconds=20,
         )
         assert message is not None, (
-            f"No email containing 'Fleet Summary' arrived at {TEST_RECIPIENT_EMAIL} (checked INBOX and Spam) "
-            f"within 6 minutes of the {schedule_time} scheduled delivery time -- AS-219 still reproduces."
+            f"No email containing 'Distance Chart' arrived at {TEST_RECIPIENT_EMAIL} (checked INBOX and Spam) "
+            f"within 7 minutes of the {schedule_time} scheduled delivery time -- AS-219 still reproduces."
         )
         assert message.is_multipart() and any(
             part.get_filename() for part in message.walk()
@@ -201,8 +202,138 @@ def test_rep_sch_030b_scheduled_report_actually_delivered_to_email(page, config,
     finally:
         reports_page.open_schedule_reports()
         entries = reports_page.schedule_entries()
-        if any(e.get("title") == "Fleet Summary" for e in entries):
+        if any(e.get("title") == "Distance Chart" for e in entries):
             reports_page.delete_first_schedule_entry()
+
+
+@pytest.mark.functional
+@pytest.mark.reports
+@pytest.mark.skipif(
+    not (TEST_RECIPIENT_EMAIL and TEST_RECIPIENT_EMAIL_PASSWORD),
+    reason="TEST_RECIPIENT_EMAIL / TEST_RECIPIENT_EMAIL_PASSWORD not configured in .env",
+)
+def test_rep_sch_032_random_standard_report_actually_delivered_to_email(page, config, credentials):
+    """Same real-evidence AS-219 reverification as test_rep_sch_030b, but
+    against a RANDOMLY chosen Standard Report each run (discovered live
+    from the Schedule form's own "Select Standard Report" dropdown, not a
+    hardcoded list) instead of always the same one report -- broadens
+    delivery-path coverage across the report catalog over repeated runs.
+
+    Cleans up by deleting the schedule it created regardless of outcome.
+    """
+    reports_page = login_and_open_reports(page, config, credentials)
+
+    reports_page.open_schedule_reports()
+    before_count = reports_page.schedule_count()
+    reports_page.open_new_schedule_report_modal()
+
+    available_reports = reports_page.available_schedule_report_names("Standard Report")
+    assert available_reports, "No Standard Report options found in the schedule form"
+    report_name = random.choice(available_reports)
+
+    fire_at = datetime.now() + timedelta(minutes=5)
+    schedule_time = fire_at.strftime("%H:%M")
+    created_at = datetime.now()
+
+    reports_page.fill_schedule_report_form(
+        report_scope="Standard Report",
+        report_name=report_name,
+        frequency="Daily",
+        schedule_time=schedule_time,
+        email_1=TEST_RECIPIENT_EMAIL,
+        schedule_till_day_name=str((datetime.now() + timedelta(days=1)).day),
+    )
+    assert reports_page.schedule_submit_enabled(), "Schedule submit should be enabled with a fully valid form"
+    reports_page.save_schedule_report(previous_count=before_count)
+
+    try:
+        message, folder = _wait_for_scheduled_report_email(
+            subject_contains=report_name,
+            after=created_at,
+            timeout_seconds=420,
+            poll_seconds=20,
+        )
+        assert message is not None, (
+            f"No email containing {report_name!r} arrived at {TEST_RECIPIENT_EMAIL} (checked INBOX and Spam) "
+            f"within 7 minutes of the {schedule_time} scheduled delivery time -- AS-219 still reproduces "
+            f"(this run's randomly chosen report: {report_name!r})."
+        )
+        assert message.is_multipart() and any(
+            part.get_filename() for part in message.walk()
+        ), f"Scheduled report email arrived (in {folder}) but has no attachment"
+        if folder != "INBOX":
+            print(
+                f"NOTE: scheduled report email was delivered but landed in {folder}, not INBOX -- "
+                f"delivery itself works (AS-219 does not reproduce), but this points at a separate "
+                f"deliverability/spam-classification issue worth a follow-up bug report."
+            )
+    finally:
+        reports_page.open_schedule_reports()
+        entries = reports_page.schedule_entries()
+        if any(e.get("title") == report_name for e in entries):
+            reports_page.delete_first_schedule_entry()
+
+
+@pytest.mark.functional
+@pytest.mark.reports
+@pytest.mark.skipif(
+    not TEST_RECIPIENT_EMAIL,
+    reason="TEST_RECIPIENT_EMAIL not configured in .env (no IMAP polling needed here, but the form still needs a real-looking email)",
+)
+def test_rep_sch_033_every_standard_report_type_can_be_scheduled(page, config, credentials):
+    """Loops every report name actually offered by the Schedule form's
+    "Select Standard Report" dropdown (discovered live, not hardcoded) and
+    confirms each one can be scheduled -- the form accepts it, Submit
+    enables, and the new entry appears in the schedule list -- catching
+    any report-type-specific breakage in the Schedule UI itself.
+
+    Deliberately does NOT wait for real email delivery per report: AS-219
+    (see test_rep_sch_030b/032) is already confirmed as a systemic,
+    not report-specific, delivery failure, so polling a real inbox for
+    every one of ~20 report types would mostly re-confirm the same defect
+    at a cost of 1.5-2+ hours per run. Each entry is verified then deleted
+    immediately, so only one extra schedule exists on screen at a time and
+    none are left behind even if a later report type fails.
+    """
+    reports_page = login_and_open_reports(page, config, credentials)
+
+    reports_page.open_new_schedule_report_modal()
+    report_names = reports_page.available_schedule_report_names("Standard Report")
+    reports_page.close_dialog()
+    assert report_names, "No Standard Report options found in the schedule form"
+
+    failures: list[str] = []
+    for report_name in report_names:
+        reports_page.open_schedule_reports()
+        before_count = reports_page.schedule_count()
+        reports_page.open_new_schedule_report_modal()
+        fire_at = datetime.now() + timedelta(minutes=5)
+
+        try:
+            reports_page.fill_schedule_report_form(
+                report_scope="Standard Report",
+                report_name=report_name,
+                frequency="Daily",
+                schedule_time=fire_at.strftime("%H:%M"),
+                email_1=TEST_RECIPIENT_EMAIL,
+                schedule_till_day_name=str((datetime.now() + timedelta(days=1)).day),
+            )
+            if not reports_page.schedule_submit_enabled():
+                failures.append(f"{report_name}: Schedule submit never enabled")
+                reports_page.close_dialog()
+                continue
+            reports_page.save_schedule_report(previous_count=before_count)
+        except Exception as exc:
+            failures.append(f"{report_name}: {exc}")
+            reports_page.close_dialog()
+            continue
+
+        entries = reports_page.schedule_entries()
+        if not any(entry.get("title") == report_name for entry in entries):
+            failures.append(f"{report_name}: created but did not appear in the schedule list")
+        reports_page.delete_first_schedule_entry()
+
+    assert not failures, "Some Standard Report types failed to schedule:\n" + "\n".join(failures)
 
 
 @pytest.mark.functional

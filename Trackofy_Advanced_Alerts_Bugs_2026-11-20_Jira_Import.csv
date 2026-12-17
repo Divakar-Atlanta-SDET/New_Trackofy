@@ -1,0 +1,140 @@
+Summary,Issue Type,Application,Module,Description,Platform,Version,Environment,Steps to Reproduce,Expected Result,Actual Result,Severity,Priority,Labels
+Alerts Feed shows Email 'Yes' for ADAS alerts whose delivery state is SKIPPED,Bug,Trackofy,Advanced Alerts / Alerts Feed,"The App/Email/WhatsApp columns of the Alerts Feed show the channel flags returned by the API but ignore delivery.state. For ADAS events the API returns email=true together with state=SKIPPED, so the user sees 'Email: Yes' although nothing was sent. For Fleet events the flags are accurate (a SKIPPED event shows email=false), so the problem is specific to ADAS events.",Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Alerts Feed and select 'Last 7 days'.
+3. Note the App/Email/WhatsApp cells of an ADAS row (App Yes, Email Yes).
+4. POST alert_events_list.php for the same range and read delivery for that event.",The delivery indicators reflect what was actually delivered; an event with state SKIPPED does not show Email 'Yes'.,"719 of 910 ADAS events in the last 30 days have delivery {email:true, state:'SKIPPED'} and the Feed shows Email 'Yes' for them. delivery.state is never displayed.",Medium,Medium,advanced-alerts alerts-feed delivery data-accuracy api functional
+Alerts Feed silently shows only the newest 500 alerts and filters/search only cover those rows,Bug,Trackofy,Advanced Alerts / Alerts Feed,"The Feed fetches every page of alert_events_list, keeps only the newest 500 rows, then filters, searches and pages in the browser. A banner mentions the cap, but search and the Filter dialog cannot reach older events and Analytics counts all of them. The events API already supports server-side filters (severity, source, is_ack, vehicle_id) that the UI does not use.",Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Alerts Feed and select 'Last 30 days'.
+3. Read the banner and the counter.
+4. Compare with the Total Alerts KPI on Analytics (Last 30 days).
+5. Search for a unit or type that only occurs in older events.",The Feed lets the user reach every alert in the selected range (server-side filtering/paging) or clearly limits the range; search and filters apply to all alerts.,"Banner 'Showing the newest 500 of N alerts' appears (N=935 at the time of testing, Analytics also shows 935). Search/filter cannot find events beyond row 500.",Medium,Medium,advanced-alerts alerts-feed pagination data-completeness api functional
+Alert Trend chart tooltip shows only a total although its subtitle promises a severity breakdown,Bug,Trackofy,Advanced Alerts / Analytics,"The Alert Trend subtitle says alerts are shown by severity and that hovering a bar gives the breakdown. The chart is single colour and the tooltip shows only 'Alerts: N / Total: N'. The analytics API trend[] carries only date and count, so no severity data exists.",Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Analytics (Last 7 days).
+3. Read the Alert Trend subtitle.
+4. Hover a bar.","The tooltip shows the date and the Critical/High/Medium/Low breakdown as the subtitle states, or the subtitle is corrected.",Tooltip shows only 'Alerts' and 'Total'; no severity breakdown is available.,Low,Low,advanced-alerts analytics chart content ux
+"New Alert form numbers its sections 1, 2, 3, 5 when 'Severity bands' is not applicable",Bug,Trackofy,Advanced Alerts / New Alert,"Section 4 (Severity bands) exists only for Speed and Temperature alerts, but its number is not re-flowed when it is hidden, so the form jumps from 3 to 5 for every other type.",Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Alert List > New Alert.
+3. Select 'Geofence' as the alert type.
+4. Read the section numbers.","Visible sections are numbered consecutively (1, 2, 3, 4, ...).","Sections read 1, 2, 3, 5, 6, 7, 8 (4 is missing).",Low,Low,advanced-alerts new-alert ui numbering cosmetic
+Speed alert operator defaults to '=' so a typical 'speed above X' rule is created with the wrong comparison,Bug,Trackofy,Advanced Alerts / New Alert,When Speed Alert is selected the operator defaults to '='. The create request sends operator '=' unless the user changes it. A 'Speed = 60' rule is unlikely to match the user's intent of alerting above a limit. The behaviour of '=' at 70 km/h is unconfirmed.,Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Alert List > New Alert and choose 'Speed Alert'.
+3. Read the default operator.
+4. Enter a value and (on a disabled QA rule) save while watching the alert_rule_create request body.",The operator has a meaningful default (for example '>') or must be chosen explicitly.,"Operator is '=' and is sent as ""operator"":""="" in the create payload.",Medium,Medium,advanced-alerts new-alert speed default-value functional
+Alert List enable/disable switch has no accessible name,Bug,Trackofy,Advanced Alerts / Alert List,"The row toggle in the Alert List is a switch with no accessible name, so screen readers cannot tell which rule it controls and role-based automation cannot target it by name. The View/Edit/Delete buttons are labelled correctly.",Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Alert List.
+3. Inspect the accessibility tree of the status switch in a row (role=switch).",The switch has an accessible name such as 'Enable <rule name>'.,The switch has no name (null).,Low,Low,advanced-alerts alert-list accessibility a11y ui
+Subtitles on Alerts Feed and Analytics describe only CAN and ADAS although Fleet data is shown,Bug,Trackofy,Advanced Alerts / Alerts Feed,"The Alerts Feed subtitle says it lists alerts raised by CAN and ADAS configurations, and the Analytics 'Alerts by System' subtitle says CAN and ADAS alert sources, but both pages also show Fleet (and BMS) alerts.",Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Alerts Feed and read the subtitle.
+3. Open Analytics and read the 'Alerts by System' subtitle.
+4. Compare with the Category/System values shown (Fleet, ADAS, CAN, BMS).","Subtitles describe all systems shown (Fleet, ADAS, CAN, BMS).",Subtitles mention only CAN and ADAS while Fleet alerts dominate the data.,Low,Low,advanced-alerts alerts-feed analytics content cosmetic
+alert_rule_create returns alert_rule_id as a string while every other endpoint returns a number,Bug,Trackofy,Advanced Alerts / API,"The create response for a Fleet rule contains ""alert_rule_id"":""17"" (string). Detail, list, update and status responses return the same id as an integer.",Web,V6.2,Staging,"1. Log in and capture the bearer token (never share it).
+2. Create a disabled QA rule from Alert List > New Alert.
+3. Read the alert_rule_create response, then the alert_rule_detail response for the same rule.",alert_rule_id has the same JSON type in every response.,"String in the create response, integer elsewhere.",Low,Low,advanced-alerts api data-type contract
+"Alerts Feed export omits the App, Email and WhatsApp delivery columns shown in the table",Bug,Trackofy,Advanced Alerts / Alerts Feed,"The table shows 12 columns including App, Email and WhatsApp. The CSV/Excel export contains Time, System, Alert, Severity, Unit, Details, Status, Latitude, Longitude and no delivery columns.",Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Alerts Feed (Last 7 days).
+3. Click the CSV export.
+4. Compare the file header with the table columns.","The export contains every table column, or the omission is documented.",Delivery columns are missing from the export.,Low,Low,advanced-alerts alerts-feed export data-completeness functional
+Create Alert summary sentence is malformed while the value is empty ('Speed = on 0 units'),Bug,Trackofy,Advanced Alerts / New Alert,"The live summary under the form reads awkwardly when the condition value is empty, for example 'Speed Alert: when Speed = on 0 units (critical severity)'.",Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Alert List > New Alert and choose 'Speed Alert'.
+3. Leave the value empty and read the summary sentence.","The sentence is complete and grammatical, or hidden until required values exist.",The sentence reads 'when Speed = on 0 units'.,Low,Low,advanced-alerts new-alert content cosmetic
+Advanced Alerts APIs return timestamps in different formats and time zones,Bug,Trackofy,Advanced Alerts / API,"Event occurred_at carries an offset (+05:30). acked_at, rule created_at/updated_at (Fleet with a 7-digit fraction, CAN with seconds) and last_data_at carry no offset and are IST wall-clock values. During testing an ADAS rule created_at (05:41:22) was in UTC while a CAN rule created minutes later showed local time (11:16:47). Clients cannot interpret the values without guessing.",Web,V6.2,Staging,"1. Capture the bearer token.
+2. Call alert_events_list.php, alert_rules_list.php, can_rules_list.php and can_protocol_vehicles.php.
+3. Compare the format of occurred_at, acked_at, created_at, updated_at and last_data_at.
+4. Create a disabled QA ADAS rule and a CAN rule and compare created_at with the wall clock.",All timestamps use one documented format with an explicit time-zone offset.,Formats and zones differ between fields and endpoints.,Medium,Medium,advanced-alerts api timezone data-consistency contract
+Condition metadata marks every Fleet and CAN condition NOT_IMPLEMENTED although those alerts are generated,Bug,Trackofy,Advanced Alerts / API,"alert_type_conditions.php returns evaluator_supported:false and evaluator_status:'NOT_IMPLEMENTED' for all 62 conditions of the Fleet and CAN types. Fleet Speed, Ignition and Main Power alerts are nevertheless generated live by existing rules, so the flag is stale or the documentation of it is wrong. Whether CAN rules are evaluated is unconfirmed.",Web,V6.2,Staging,"1. Capture the bearer token.
+2. Call alert_types.php, then alert_type_conditions.php for each non-ADAS type.
+3. Read evaluator_supported/evaluator_status.
+4. Open Alerts Feed and filter System = Fleet; note Speed/Ignition/Main Power alerts.",Metadata reflects reality (evaluator_supported true for types whose alerts are produced).,All 62 conditions report NOT_IMPLEMENTED while Fleet alerts exist.,Medium,Medium,advanced-alerts api metadata data-consistency functional
+"ADAS and CAN rules have no row_version, so concurrent edits silently overwrite each other",Bug,Trackofy,Advanced Alerts / API,"Fleet rules send row_version on update, status and delete (optimistic concurrency). ADAS and CAN update, status and delete send no version token, so the last write wins. ADAS/CAN status and delete also accept arrays of ids.",Web,V6.2,Staging,"1. Create a disabled QA ADAS or CAN rule.
+2. Open it for edit in two browser sessions.
+3. Save a change in session A, then a different change in session B.
+4. Reopen the rule.",The second save is rejected as stale (as for Fleet rules) or the user is warned.,Session B overwrites session A without any warning; no version token exists in the requests.,Medium,Medium,advanced-alerts api concurrency data-integrity functional
+Acknowledge is offered for alerts whose 'Acknowledgement required' is No,Bug,Trackofy,Advanced Alerts / Alerts Feed,The detail panel shows an Acknowledge button for Open alerts even when the panel states 'Acknowledgement required: No'. The API also accepts the acknowledgement. The intended business rule is unclear.,Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Alerts Feed (Last 30 days) and open an Open ADAS alert whose panel says 'Acknowledgement required: No'.
+3. Observe the Acknowledge button.","Acknowledge is hidden or disabled when acknowledgement is not required, or the behaviour is documented.",Acknowledge is shown and works.,Low,Low,advanced-alerts alerts-feed acknowledge business-rule functional
+"Advanced Alerts APIs handle invalid input inconsistently: the same bad value is rejected by one endpoint and silently accepted by another, with misleading error codes",Bug,Trackofy,Advanced Alerts / API,"The Advanced Alerts APIs do not follow one validation standard. The same kind of invalid input gets a different result depending on the endpoint, and some error messages describe the wrong problem.
+
+What goes wrong:
+1. Same value, different result. page_size 0 is rejected with 422 on the events list but silently changed to 1 on the rules list.
+2. Invalid values accepted silently. page 0 or 'x' becomes page 1; severity 'bogus' returns 200 with an empty list; unknown parameters are ignored; a malformed or non-JSON request body on the analytics endpoint returns normal data.
+3. Same kind of field, different handling. An invalid severity returns 200 (empty list) but an invalid category returns 422 invalid_enum.
+4. Misleading error codes. page_size 'abc' returns the code 'out_of_range' (it is not a range problem) and alert_rule_id 'abc' returns 'required' although the value was sent.
+5. Wrong total. Asking for a page beyond the last one returns meta.total 0 on the events list although thousands of events exist.
+6. Not-found handling differs. A non-existent rule id returns 404 on the rule detail endpoints, but acknowledging a non-existent event returns 422 'required' (observed 2026-11-20).
+
+Why it matters: API clients and the UI cannot rely on status codes or error codes, wrong input can hide bugs instead of being reported, and a client cannot tell 'no data' from 'invalid request'.
+
+All calls below only read data. No records are created or changed.",Web,V6.2,Staging,"Setup (once):
+1. Log in to https://staging.trackofy.com with the ADAS test account.
+2. Open browser DevTools > Application > Local Storage and copy the value of the key 'token' (or copy the 'Authorization: Bearer ...' header from any alert-module request in the Network tab). Do not share or paste the token anywhere.
+3. In Postman (or curl) send every request below as: POST https://beta2.trackofy.com/trackofy_api_new//alert-module/api/<endpoint>.php with headers 'Authorization: Bearer <token>' and 'Content-Type: application/json'.
+
+Requests (endpoint - body - what you see):
+A. Same bad page_size, two endpoints
+ A1. alert_events_list - {""page"":1,""page_size"":0} - 422, errors[0].code = out_of_range.
+ A2. alert_rules_list - {""page"":1,""page_size"":0} - 200 with 1 row (value silently changed to 1).
+B. Invalid values that are accepted silently
+ B1. alert_events_list - {""page"":0,""page_size"":2} - 200 (page silently changed to 1).
+ B2. alert_events_list - {""page"":9999,""page_size"":2} - 200, data empty, meta.total = 0 (compare with request B1: meta.total is in the thousands).
+ B3. alert_events_list - {""page"":1,""page_size"":2,""nonsense"":""x""} - 200, the unknown parameter is ignored without any message.
+ B4. alert_analytics - send the raw body: this is not json - 200 with normal analytics data.
+ B5. alert_analytics - send the truncated body: {""days"":  - 200 with normal analytics data.
+C. Inconsistent handling of two similar filters
+ C1. alert_rules_list - {""page"":1,""page_size"":10,""severity"":""bogus""} - 200, empty list (no validation).
+ C2. alert_rules_list - {""page"":1,""page_size"":10,""category"":""bogus""} - 422, errors[0].code = invalid_enum.
+D. Misleading error codes
+ D1. alert_events_list - {""page"":1,""page_size"":""abc""} - 422 with code out_of_range (the value is text, not out of range).
+ D2. alert_rule_detail - {""alert_rule_id"":""abc""} - 422 with code required (the id was supplied).
+ D3. alert_analytics - {""days"":""x""} - 422 with code out_of_range.
+E. Not-found handling
+ E1. alert_rule_detail - {""alert_rule_id"":999999999} - 404 'Alert rule not found'.
+ E2. (optional, writes nothing) alert_event_ack - {""event_id"":999999999} - 422 'required' instead of 404. This is a write endpoint, so only run it with an id that does not exist.
+4. Compare the status codes and error codes of A1 vs A2, C1 vs C2, B4/B5 vs D3, and E1 vs E2.","One consistent standard on every endpoint:
+- The same invalid value gets the same result everywhere (A1 and A2 both return 422).
+- Invalid values (page 0, unknown severity, unknown parameters, malformed JSON) are rejected with 422 and a clear message, or are clearly documented as defaults.
+- Error codes describe the real problem: a non-numeric value gets an 'invalid_format' style code, and a supplied-but-invalid id is not reported as 'required'.
+- A page beyond the last one still returns the real meta.total.
+- A non-existent record returns 404 on every endpoint (including acknowledge).","Reproduced again on 2026-11-25 (staging, ADAS account):
+- A1 returns 422 but A2 returns 200 with 1 row.
+- B1 200 (page changed to 1); B2 200 with empty data and meta.total 0 although B1 shows 2715 events; B3 200 (unknown parameter ignored); B4 and B5 200 with normal data.
+- C1 returns 200 (empty list) but C2 returns 422 invalid_enum.
+- D1 returns code out_of_range for the text 'abc'; D2 returns code required for a supplied id; D3 returns out_of_range.
+- E1 returns 404 but E2 returns 422 required (observed 2026-11-20, not re-run on 2026-11-25).
+No 5xx errors and no data changes.",Low,Low,advanced-alerts api validation error-handling contract inconsistent-behaviour
+Login sends the account name and password in the URL query string to a third-party host,Bug,Trackofy,Login,"During sign-in the web app calls https://cctv.trackofy.com/StandardApiAction_login.action with account and password as query-string parameters. Query strings are recorded in access logs, proxies and browser history. This was seen while testing Advanced Alerts and affects every login. The password value is deliberately not recorded here.",Web,V6.2,Staging,"1. Open browser developer tools > Network.
+2. Open https://staging.trackofy.com and sign in with a test account.
+3. Find the request to cctv.trackofy.com/StandardApiAction_login.action.
+4. Inspect its URL.","Credentials are sent only in an HTTPS request body or header, never in a URL.",account and password appear in the request URL query string.,High,High,login security credentials api authentication
+Advanced Alerts has no permission of its own: Administrator > Create User cannot grant or deny it,Bug,Trackofy,Administrator / User Management,"The Create User wizard (menu group, General Permission, Unit Permission) has no option for Advanced Alerts. Access follows Settings menu access only, so an administrator cannot give a user Settings but withhold Advanced Alerts (or the reverse). Verified with a test sub-user that has only Home and Tracking: all Advanced Alerts pages are blocked for that user (UI route guard works).",Web,V6.2,Staging,"1. Log in as the main test account and open Administrator.
+2. Click 'Create new user' and walk through Personal Info, Menu Access, General Permission and Unit Permission.
+3. Look for an Advanced Alerts option.",Advanced Alerts can be granted or denied per user independently of the other Settings pages.,No Advanced Alerts option exists anywhere in the wizard.,Medium,Medium,advanced-alerts administrator authorization permissions access-control functional
+Alert APIs accept the token of a user who has no access to Advanced Alerts,Bug,Trackofy,Advanced Alerts / API,"A sub-user whose menu group contains only Home and Tracking is redirected away from every Advanced Alerts page, but that user's own bearer token receives HTTP 200 from alert_analytics, alert_events_list, alert_rules_list, alert_rules_eligible_vehicles and adas_catalogue. The responses were empty for rules, units and events only because of the user's unit scope. Access control is therefore enforced in the browser only. Create, update, delete and acknowledge calls were not tested.",Web,V6.2,Staging,"1. As the main test account open Administrator > Create new user; assign one unit and the menu group 'example21' (Home only).
+2. Log in as that user and confirm Settings is not shown and /settings/advanced-alerts/rules redirects to /home.
+3. With that user's token POST alert_types.php, alert_rules_list.php and alert_analytics.php.
+4. Delete the test user.",The alert APIs reject (403) a user who is not allowed to use Advanced Alerts.,All read endpoints return 200 for that user.,High,High,advanced-alerts api authorization security access-control
+Session bearer token is stored in localStorage under the key 'token',Bug,Trackofy,Login,"After sign-in the bearer token used for the alert APIs is kept in the browser's localStorage under the key 'token'. Any script running on the page, for example through an XSS flaw, can read it. The token value is not recorded here.",Web,V6.2,Staging,"1. Sign in with a test account.
+2. Open developer tools > Application > Local Storage > https://staging.trackofy.com.
+3. Look at the key named token.","The session token is held in an HttpOnly, Secure, SameSite cookie, or the risk is accepted and documented.",The token is stored in localStorage and readable by page scripts.,Medium,Medium,login security token-storage authentication
+Future-dated alert events (years 2070 and 2080) distort the Feed order and the Analytics totals,Bug,Trackofy,Advanced Alerts / Alerts Feed,"On the CAN test account 4 events have occurred_at in 2070 or 2080 (probably a device clock fault). They sort to the top of the newest-first Feed, are counted in the Analytics total but not in the trend, and are included in the Feed 'Today' list but not in the Analytics 'Today' KPI.",Web,V6.2,Staging,"1. Log in with the CAN test account and open Settings > Advanced Alerts > Alerts Feed.
+2. Select 'Last 30 days' and read the first rows (dates in 2080/2070).
+3. Open Analytics (Last 30 days) and compare the Total Alerts KPI with the sum of the trend bars.
+4. Compare 'Today' on Analytics with the Feed 'Today' count.","Events with impossible timestamps are rejected, corrected or flagged and never reach the top of the Feed; Total, Trend and Today agree across pages.",Total 1324 vs trend sum 1320; Feed 'Today' 136 vs Analytics today 132; events dated 2070/2080 appear first.,High,High,advanced-alerts alerts-feed analytics data-integrity can timestamp functional
+Alert List search treats '%' as a wildcard and matches every rule,Bug,Trackofy,Advanced Alerts / Alert List,"Searching for the single character % in Alert List returns all rules, so the LIKE wildcard is not escaped. Searching for a single quote is handled safely.",Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts.
+2. Open Alert List.
+3. Type % in the 'Search alert type or alert name' box.",A literal % matches only rules whose name or type contains a % character.,All rules are returned (8 of 8 on the test account).,Low,Low,advanced-alerts alert-list search validation functional
+Advanced Alerts API responses disclose the web server and PHP versions,Bug,Trackofy,Advanced Alerts / API,Responses from alert-module endpoints include 'server: nginx/1.29.0.1 SnowDrop' and 'x-powered-by: PHP/8.3.36'. No Strict-Transport-Security or Cache-Control header was returned on authenticated JSON responses.,Web,V6.2,Staging,"1. Capture the bearer token.
+2. POST alert_types.php with an empty JSON body.
+3. Read the response headers.",Version banners are suppressed; HSTS and a private/no-store Cache-Control are sent.,Server and X-Powered-By versions are exposed; HSTS and Cache-Control are absent.,Low,Low,advanced-alerts api security headers information-disclosure
+"Create Alert API accepts speed values outside the UI range 1-200 km/h (0, 201 and -5 were saved)",Bug,Trackofy,Advanced Alerts / API,"The Speed condition is limited to 1-200 km/h in the form, but alert_rule_create stores values outside that range without any validation error. Cooldown (-1, 1441, text), severity and an empty unit list are rejected correctly, so the range check is missing only for the condition value. Test rules were created disabled on a QA unit and deleted.",Web,V6.2,Staging,"1. Capture the bearer token.
+2. POST alert_rule_create.php for a disabled App-only QA rule with the Speed condition value set to 0 (then 201, then -5).
+3. Read the response status.
+4. Delete the created QA rules.",HTTP 422 with an error on the condition value for any speed outside 1-200.,"HTTP 201 'Alert rule created' for 0, 201 and -5.",Medium,Medium,advanced-alerts api validation server-side new-alert functional
+Create Alert API accepts a rule name longer than the 120-character UI limit,Bug,Trackofy,Advanced Alerts / API,"The Alert Name field stops at 120 characters, but alert_rule_create accepts a 133-character name and saves the rule. The limit is enforced in the browser only.",Web,V6.2,Staging,"1. Capture the bearer token.
+2. POST alert_rule_create.php for a disabled App-only QA rule with a name of 133 characters.
+3. Read the response status.
+4. Delete the created QA rule.",HTTP 422 for a name longer than 120 characters.,HTTP 201 'Alert rule created'.,Low,Low,advanced-alerts api validation server-side new-alert
+Alerts Feed filters and search run in the browser instead of using the server-side filters the events API supports,Bug,Trackofy,Advanced Alerts / Alerts Feed,"Applying the Filter dialog or typing in the Feed search box does not send a new request to alert_events_list. The Feed downloads the events once and filters them in the browser. The API already honours severity, source, is_ack and vehicle_id (verified with direct calls: severity critical returned 16 of 935 events, source adas 910, is_ack false 924, an unknown vehicle_id 0), so the browser downloads every page and then discards most of it. Combined with the 500-row cap this is the reason filters and search cannot reach older events.",Web,V6.2,Staging,"1. Log in with the ADAS test account and open Settings > Advanced Alerts > Alerts Feed.
+2. Open browser DevTools > Network and filter by 'alert_events_list'.
+3. Select 'Last 30 days' and wait for the requests to finish.
+4. Clear the Network list, open Filter, set Severity to Critical and apply (also try typing a unit name in the search box).
+5. Check whether a new alert_events_list request is sent and what its body contains.","Filters and search are sent to the server (severity, source, is_ack, vehicle_id, search) so the result is complete for the whole date range and only the matching rows are downloaded.","No new alert_events_list request is sent when a filter or search is applied; the rows already in the browser are filtered locally, so results are limited to the newest 500 events loaded. Re-checked 2026-11-23 on Last 30 days: Severity = Critical changed the list from 500 to 40 rows and searching 'DL1PD' changed it to 0 rows, both with no network request to the alert module.",Medium,Medium,advanced-alerts alerts-feed filters performance api functional
