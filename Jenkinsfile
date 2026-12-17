@@ -20,6 +20,11 @@ pipeline {
         string(name: 'AGENT_LABEL', defaultValue: '', description: 'Jenkins agent label (empty = any agent)')
         booleanParam(name: 'SWEEP_ORPHANS', defaultValue: false,
                      description: 'After the run, DELETE leftover QA_AUTO_ rules (dry run is always printed)')
+        choice(
+        name: 'WORKERS',
+        choices: ['4', '1', '2', '6', '8'],
+        description: 'Number of parallel Pytest workers'
+    )
     }
 
     triggers {
@@ -123,5 +128,5 @@ String pytestCmd(String args) {
         ? '.ci-venv/bin/python'
         : '.ci-venv\\Scripts\\python.exe'
 
-    return "${python} -m pytest ${args} --env staging --alluredir=allure-results"
+    return "${python} -m pytest ${args} -n ${params.WORKERS} --env staging --alluredir=allure-results"
 }
