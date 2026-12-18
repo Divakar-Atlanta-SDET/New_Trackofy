@@ -9,7 +9,9 @@
 //         Mutating security tests and the restricted-user fixture are opt-in and are NOT enabled here.
 //         The agent must not sleep: a machine sleep shows up as ERR_NAME_NOT_RESOLVED setup errors or one very slow test.
 
-def run(String cmd) { isUnix() ? sh(cmd) : bat(cmd) }
+def run(String cmd) { isUnix() ? sh(cmd) : bat(cmd) } 
+// 👆 above function checks if the agent is unix or windows,
+// if true it runs sh command else it runs bat command
 
 pipeline {
     agent { label params.AGENT_LABEL ?: '' }
@@ -44,6 +46,9 @@ pipeline {
         stage('Setup') {
             steps {
                 script {
+                    dir('allure-results'){
+                        deleteDir()
+                    }
                     run('python -m venv .ci-venv')
                     run(isUnix() ? '.ci-venv/bin/pip install -r requirements.txt' : '.ci-venv\\Scripts\\python -m pip install -r requirements.txt')
                     run(isUnix() ? '.ci-venv/bin/python -m playwright install chromium' : '.ci-venv\\Scripts\\python -m playwright install chromium')
@@ -57,7 +62,7 @@ pipeline {
             }
         }
 
-        stage('Smoke tests') {
+        stage('Test Execution') {
             steps {
                 withCredentials([
                     usernamePassword(credentialsId: 'trackofy-main', usernameVariable: 'TEST_USERNAME', passwordVariable: 'TEST_PASSWORD'),
@@ -65,12 +70,19 @@ pipeline {
                     usernamePassword(credentialsId: 'trackofy-can', usernameVariable: 'CAN_TEST_USERNAME', passwordVariable: 'CAN_TEST_PASSWORD'),
                 ]) {
                     script {
-                        echo 'Running Smoke Tests...'
-                        run(pytestCmd('Tests/Smoke -v --tb=short -p no:cacheprovider'))
+                        def suite = chosenSuite()
+                        def test_path = suite == 'smoke' ? 'Tests/Smoke' : 'Tests/positive'
+
+                        echo "Running Suite: ${suite}"
+                        echo "Parrallel Workers: ${params.WORKERS}"
+
+                        run(pytestCmd(
+                            "${test_path} -v --tb=short -p no:cacheprovider"
+                        ))
                     }
                 }
             }
-        }
+        
     }
 
     // post {
