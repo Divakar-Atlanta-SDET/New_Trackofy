@@ -18,6 +18,19 @@ class UnitPage(BasePage):
         # Soon filter buttons' counts and only worked before by DOM-order luck).
         self.unit_count_badge = page.locator(".tx-data-count strong").first
 
+        # Status filter chips (All / Active / Expired / Due Soon) -- each
+        # renders as a button named "<label> <count>"; filtering is
+        # client-side over the single getVehicleList response.
+        self.status_chip_names = ["All", "Active", "Expired", "Due Soon"]
+
+        # Custom Command Settings dialog (per-row "Command" column).
+        # SAFETY: "Send <X> Command" fires a real arm/disarm command at the
+        # physical device -- page objects expose the button for presence
+        # checks only; tests must never click it.
+        self.command_dialog = page.get_by_role("dialog").filter(has_text="Custom Command Settings")
+        self.command_dialog_send_button = self.command_dialog.get_by_role("button", name=re.compile(r"Send .+ Command$"))
+        self.command_dialog_cancel_button = self.command_dialog.get_by_role("button", name="Cancel", exact=True)
+
         # Search and Filters
         self.search_box = page.get_by_placeholder(re.compile(r"Search units", re.I))
         self.unit_type_filter = page.get_by_role("combobox", name=re.compile(r"unit types", re.I))
@@ -72,6 +85,40 @@ class UnitPage(BasePage):
         self.wait_for_visible(btn)
         btn.click()
         self.wait_for_loading_to_finish()
+
+    def status_chip(self, name: str) -> Locator:
+        return self.page.get_by_role("button", name=re.compile(rf"^{re.escape(name)}\s+\d+$"))
+
+    def status_chip_count(self, name: str) -> int:
+        """The number shown on a status chip (All / Active / Expired / Due Soon)."""
+        return int(re.search(r"(\d+)\s*$", self.status_chip(name).inner_text().strip()).group(1))
+
+    def select_status_chip(self, name: str):
+        self.status_chip(name).click()
+        self.wait_for_loading_to_finish()
+
+    def row_unit_name(self, index: int = 0) -> str:
+        """Unit name (2nd column) of a table row."""
+        return self.table_rows.nth(index).get_by_role("cell").nth(1).inner_text().strip()
+
+    def open_custom_command_by_index(self, index: int = 0):
+        """Open the Custom Command Settings dialog for a row (view only)."""
+        self.table_rows.first.wait_for(state="visible", timeout=15000)
+        btn = self.table_rows.nth(index).get_by_role("button", name="Open custom command settings")
+        self.wait_for_visible(btn)
+        btn.click()
+        self.wait_for_visible(self.command_dialog)
+        # The send button renders only after the dialog's unit-get-command
+        # state lookup returns.
+        self.wait_for_visible(self.command_dialog_send_button)
+
+    def command_dialog_selected_unit_name(self) -> str:
+        """Unit name shown under the dialog's "Selected Unit" label."""
+        return re.search(r"Selected Unit\s*\n\s*(.+)", self.command_dialog.inner_text()).group(1).strip()
+
+    def close_custom_command_dialog(self):
+        self.command_dialog_cancel_button.click()
+        self.wait_for_hidden(self.command_dialog)
 
     def get_unit_count(self) -> int:
         """Read total unit count from badge with fallback to table rows."""

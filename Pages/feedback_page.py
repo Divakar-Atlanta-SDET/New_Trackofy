@@ -3,6 +3,7 @@ import re
 from playwright.sync_api import Locator, Page
 
 from Pages.base_page import BasePage
+from components.feedback_widget import FeedbackWidget
 
 
 class FeedbackPage(BasePage):
@@ -25,11 +26,18 @@ class FeedbackPage(BasePage):
 
     def __init__(self, page: Page):
         super().__init__(page)
-        self.feedback_nav_button = page.get_by_role("button", name=re.compile("FEEDBACK"))
+        # The launcher is draggable (2026-12-18) -- all handle/drag/position
+        # logic lives in the shared component; the old attribute is kept as
+        # an alias so existing callers keep working.
+        self.widget = FeedbackWidget(page)
+        self.feedback_nav_button = self.widget.handle
 
     def open_prompt(self):
         self.feedback_nav_button.first.click()
         self.wait_for_visible(self.prompt())
+
+    def is_prompt_open(self) -> bool:
+        return self.prompt().is_visible()
 
     def prompt(self) -> Locator:
         # Confirmed live: unlike the full form, this small prompt is NOT

@@ -2,6 +2,7 @@ import re
 from datetime import datetime, timedelta
 from playwright.sync_api import Locator, Page
 from Pages.base_page import BasePage
+from components.dashboard_category_menu import DashboardCategoryMenu
 
 
 class MainDashboardPage(BasePage):
@@ -10,6 +11,9 @@ class MainDashboardPage(BasePage):
     def __init__(self, page: Page):
         super().__init__(page)
         self._last_date_filter_request: dict | None = None
+
+        # Left analytics category menu (Fleet/Driver/Trip/Alert/VT/BMS/TCO)
+        self.category_menu = DashboardCategoryMenu(page)
 
         # Header and Top Controls
         self.dashboard_heading = page.get_by_role("heading", name="Dashboard", exact=True)

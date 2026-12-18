@@ -31,6 +31,10 @@ class HomePage(BasePage):
     # card and its settings checkbox for the same underlying KPI.
     KPI_SETTINGS_LABEL_FOR = {"Total Fleet": "Total Vehicles"}
 
+    # Trips side-panel filter chips (confirmed live 2026-12-18). Each renders
+    # as a button "<label> <count>" with aria-pressed reflecting selection.
+    TRIP_FILTERS = ["All active", "On route", "Off route", "Needs a look"]
+
     FLEET_STATUS_FILTERS = ["Active", "Running", "Idle", "Stopped", "No Data", "BMS", "Video"]
     GROUP_STATUS_FILTERS = ["Active", "Running", "Idle", "Stopped", "No Data"]
 
@@ -44,8 +48,16 @@ class HomePage(BasePage):
         # `:visible` keeps this lazy (re-evaluated on each use, not baked in
         # at construction time) and always picks a currently-visible match.
         self.fleet_tab = page.locator(":text-is('Fleet'):visible").first
+        # Trips tab (added 2026-12-18): a real button named "Trips <count>";
+        # fed by route_trip_api.php get_live_trips (fetched on Home load).
+        self.trips_tab = page.get_by_role("button", name=re.compile(r"^Trips\b"))
         self.groups_tab = page.locator(":text-is('Groups'):visible").first
         self.drivers_tab = page.locator(":text-is('Drivers'):visible").first
+
+        # --- Trips panel ---
+        self.trips_search_input = page.get_by_placeholder("Search trip / vehicle...")
+        self.trips_empty_state = page.get_by_text("No matching active trips", exact=True)
+        self.trips_footer = page.get_by_text(re.compile(r"Showing \d+ - \d+ of \d+ trips"))
 
         # --- Search (confirmed live: a plain input, NOT role=searchbox --
         # components/search.py's get_by_role("searchbox") does not match) ---
@@ -90,6 +102,45 @@ class HomePage(BasePage):
         self.fleet_tab.click()
         self.wait_for_loading_to_finish()
         self.wait_for_fleet_loaded()
+
+    def open_trips_tab(self):
+        """Open the Trips tab and wait for its panel to render (the footer is
+        always present, even with zero trips). Confirmed live: opening the
+        tab makes no request of its own -- it renders the get_live_trips
+        response fetched on page load (see expect_live_trips_response())."""
+        self.trips_tab.click()
+        self.wait_for_visible(self.trips_footer)
+
+    def expect_live_trips_response(self):
+        """Context manager catching the route_trip_api get_live_trips call
+        (fired on Home load); wrap a Home (re)open with it."""
+        return self.page.expect_response(
+            lambda r: "route_trip_api" in r.url and "get_live_trips" in (r.request.post_data or "")
+        )
+
+    def trips_tab_count(self) -> int:
+        """The count badge on the Trips tab."""
+        return int(re.search(r"(\d+)\s*$", self.trips_tab.inner_text().strip()).group(1))
+
+    def trip_filter_chip(self, label: str) -> Locator:
+        return self.page.get_by_role("button", name=re.compile(rf"^{re.escape(label)}\s+\d+$"))
+
+    def trip_filter_count(self, label: str) -> int:
+        return int(re.search(r"(\d+)\s*$", self.trip_filter_chip(label).inner_text().strip()).group(1))
+
+    def select_trip_filter(self, label: str):
+        """Click a chip and wait for it to become selected. Confirmed live:
+        clicking an already-selected specific chip (On route / Off route /
+        Needs a look) deselects it and reverts to "All active"."""
+        self.trip_filter_chip(label).click()
+        expect(self.trip_filter_chip(label)).to_have_attribute("aria-pressed", "true")
+
+    def is_trip_filter_selected(self, label: str) -> bool:
+        return self.trip_filter_chip(label).get_attribute("aria-pressed") == "true"
+
+    def trips_footer_total(self) -> int:
+        """N from "Showing a - b of N trips"."""
+        return int(re.search(r"of (\d+) trips", self.trips_footer.inner_text()).group(1))
 
     def open_groups_tab(self):
         self.groups_tab.click()
