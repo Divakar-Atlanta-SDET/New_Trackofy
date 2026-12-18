@@ -139,3 +139,4 @@ String pytestCmd(String args) {
 
     return "${python} -m pytest ${args} -n ${params.WORKERS} --env staging --alluredir=allure-results"
 }
+}
