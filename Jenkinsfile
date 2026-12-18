@@ -27,8 +27,7 @@ pipeline {
     }
 
     triggers {
-        // cron('H 6 * * 1-5\nH 1 * * 6')          // weekday smoke 06:xx, Saturday regression 01:xx
-        cron('38 14 * * 1-5\nH 1 * * 6')          // weekday smoke 06:xx, Saturday regression 01:xx
+        cron('H 6 * * 1-5\nH 1 * * 6')          // weekday smoke 06:xx, Saturday regression 01:xx
     }
 
     options {
